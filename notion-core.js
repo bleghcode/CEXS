@@ -83,7 +83,7 @@ function sheetProps(sh, lineCount) {
 function readSheet(page) {
     const p = page.properties || {};
     return {
-        id: rtR(p.SheetId), ref: titleR(p.Ref), group: rtR(p.Name), guide: rtR(p.Guide), car: rtR(p.Car), pax: rtR(p.Pax),
+        id: rtR(p.SheetId), ref: titleR(p.Ref) === '(blank)' ? '' : titleR(p.Ref), group: rtR(p.Name), guide: rtR(p.Guide), car: rtR(p.Car), pax: rtR(p.Pax),
         from: dateR(p.From), to: dateR(p.To), cash: amt(numR(p.Cash)), remark: rtR(p.Remark),
         updatedAt: numR(p.UpdatedAt) || 0, lineCount: numR(p.Lines) || 0
     };
@@ -239,7 +239,7 @@ export async function handle(req, env) {
     const method = req.method.toUpperCase();
     const path = '/' + String(req.path || '').replace(/^\/?api\/?/, '').replace(/^\/+|\/+$/g, '');
     const parts = path.split('/').filter(Boolean);
-    if (parts[0] === 'health') return ok({ ok: true, needsPasscode: !!env.APP_PASSCODE, version: '1.0.0' });
+    if (parts[0] === 'health') return ok({ ok: true, needsPasscode: !!env.APP_PASSCODE, version: '1.1.0' });
     if (env.APP_PASSCODE && !sameSecret(req.key, env.APP_PASSCODE)) return fail(401, 'Wrong or missing passcode');
     if (!env.NOTION_EXP_KEY) return fail(500, 'Server is missing NOTION_EXP_KEY');
     try {

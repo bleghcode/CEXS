@@ -245,10 +245,13 @@
         .t-row.blank { display: none !important; }
         .t-row, .t-row:nth-child(even) { border: none; border-bottom: 1px solid var(--soft); border-radius: 0; background: transparent !important; padding: 0; margin: 0; }
         .cell input { border: none !important; background: transparent !important; min-height: 0; padding: .2rem .15rem; }
+        .cols { display: grid !important; }
+        .t-row .c-date, .t-row .c-detail, .t-row .c-rate, .t-row .c-adv, .t-row .c-oth { grid-column: auto; grid-row: auto; }
+        .fld input, .cell input { font-size: 12px !important; }
         .cl { display: none !important; }
         .c-note, .t-row.show-note .c-note { display: none !important; }
-        .t-row.has-note .c-note { display: flex !important; grid-column: 2 / 6; }
-        .c-note input { font-size: .72rem; padding: 0 .15rem .25rem !important; }
+        .t-row.has-note .c-note { display: flex !important; grid-column: 2 / 6; grid-row: auto; }
+        .c-note input { font-size: .72rem !important; padding: 0 .15rem .25rem !important; }
         input[type=date]::-webkit-calendar-picker-indicator { display: none; }
         input.empty { color: transparent !important; }
         .cols { -webkit-print-color-adjust: exact; }
@@ -330,16 +333,10 @@
             <div class="doc-foot"><div id="footer-company"></div><div id="footer-count"></div></div>
         </div>
 
-      <div class="help no-print">
-            💡 <b>วิธีใช้งาน (Quick Guide):</b>
-            <ul style="margin: 6px 0 0 18px; padding: 0; line-height: 1.5;">
-                <li><b>1 ชีต = 1 ทัวร์:</b> ใส่ <b>Date</b> (วันที่) และ <b>Detail</b> (รายละเอียดตามลำดับเหตุการณ์) 1 รายการต่อ 1 แถว</li>
-                <li><b>กรอกยอดเงิน:</b> เลือกใส่ช่อง <b>Rate</b> (ราคาตกลง), <b>Advance</b> (เงินแอดวานซ์) หรือ <b>Other</b> (อื่นๆ — จะมีช่อง <b>Note / tag</b> โผล่มาให้ใส่หมายเหตุ)</li>
-                <li><b>คีย์ลัด:</b> กด <b>Enter</b> ในช่องเงินเพื่อขึ้นแถวใหม่ทันที (ตัวเลขใส่ลูกน้ำให้อัตโนมัติ)</li>
-                <li><b>กรองและเรียง:</b> ใช้ปุ่มด้านบนกรองตามหมวด/ข้อความ/วันที่ · ยอดรวมแยก <b>All</b> กับ <b>Filtered</b> · กด <b>↕ Sort by date</b> เพื่อเรียงวันที่</li>
-                <li><b>กู้คืน &amp; พิมพ์:</b> ลบผิดกด <b>Undo</b> · สั่งพิมพ์จะออกเฉพาะแถวที่กรอง <i>(หาก <b>Save as PDF ในมือถือ</b> ให้เปลี่ยนขนาดกระดาษเป็น <b>A3</b> เพื่อให้พอดีหน้า)</i></li>
-                <li><b>การซิงค์ข้อมูล:</b> ทำงานออฟไลน์ได้ ข้อมูลลงเครื่องทันที — <b>ทุกครั้งที่ใช้งาน อย่าลืมกด Sync Now และ Save &amp; Test</b> ในตั้งค่า (⚙ Notion settings)</li>
-            </ul>
+        <div class="help no-print">
+            💡 <b>How to use:</b> 1 sheet = 1 tour / group · fill one row per expense: <b>Date</b>, <b>Detail</b> (running order of events), then the amount in <b>Rate</b> (agreed / fixed fees), <b>Advance</b> (paid out of advance money) or <b>Other</b> (extras) · press <b>Enter</b> in an amount box to jump to the next row (a new row is added at the end) · amounts are whole numbers and show a comma every 3 digits · once you enter an <b>Other</b> amount, a <b>Note / tag</b> line appears under the row (e.g. Tips, Drinking water, Emergency parking)
+            <br>The buttons at the top filter the rows by column (Rate / Advance / Other), by text, or by date range — totals show both <b>All</b> and <b>Filtered</b>, and printing only prints the filtered rows · <b>↕ Sort by date</b> puts rows in date order · anything you delete can be restored with “Undo”
+            <br>☁ Data is saved on this device instantly. The first time you open the app on a device it connects to Notion by itself (if it asks for a passcode, enter it once in ⚙ Notion settings); after that it syncs every time you open it, come back to it, or edit. You can keep working offline — it syncs next time. On phones, Save as PDF uses A3 paper.
         </div>
     </main>
 </div>
@@ -392,7 +389,7 @@ const K = {
     docs: 'tes:v1:docs', cur: 'tes:v1:current', backup: 'tes:v1:lastBackup', presets: 'tes:v1:presets', tags: 'tes:v1:tags', theme: 'tcs:v1:theme',
     api: 'tes:v1:api', key: 'tes:v1:key', syncon: 'tes:v1:syncon', dels: 'tes:v1:dels', lastsync: 'tes:v1:lastsync'
 };
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const DEFAULT_COMPANY = 'INDOSIAMCEYLON INTERNATIONAL';
 const DEFAULT_ADDRESS = '94 Ratchaprarop Road, Thanon Phaya Thai, Ratchathewi, Bangkok 10400';
 const DEFAULT_PRESETS = ['Guide fee', 'Car hire', 'Toll fee', 'Parking', 'Fuel', 'Drinking water', 'Tips', 'Entrance fee', 'Lunch', 'Dinner', 'Boat fee'];
@@ -625,7 +622,7 @@ $('sheet').addEventListener('input', (e) => {
     else if (t.dataset && t.dataset.h) {
         const f = t.dataset.h;
         D[f] = f === 'cash' ? fmtAmtInput(t) : t.value;
-        if (f === 'from' || f === 'to') updateFileTitle();
+        if (f === 'from' || f === 'to' || f === 'group') updateFileTitle();
     } else if (t.dataset && t.dataset.f) {
         const x = rowCtx(t); if (!x.l) return;
         const f = t.dataset.f;
@@ -911,13 +908,21 @@ function fitCompanyName() {
     let guard = 60;
     while (companyInput.scrollWidth > companyInput.clientWidth && size > 10 && guard-- > 0) { size -= 0.5; companyInput.style.fontSize = size + 'px'; }
 }
-function updateFileTitle() {
-    const c = (s) => s.replace(/[\\/:*?"<>|]/g, '').trim();
-    const ref = c($('ref-input').value).replace(/\s+/g, '_');
+function updateFileTitle() {   // the browser uses the page title as the PDF file name: EXS_MM_REF_NAME
+    const c = (v) => str(v).replace(/[\\/:*?"<>|]/g, '').trim().replace(/\s+/g, '_');
     const mm = D && isISO(D.from) ? D.from.slice(5, 7) : '';
-    document.title = ['ExpenseSheet', ref, mm].filter(Boolean).join('_');
+    document.title = ['EXS', mm, c($('ref-input').value), c(D && D.group).slice(0, 40)].filter(Boolean).join('_');
 }
-function printDoc() { saveNow(); updateFileTitle(); window.print(); }
+function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+        (window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
+}
+function applyPageSize() {   // phones print / save PDF on A3, computers on A4
+    let st = document.getElementById('page-size');
+    if (!st) { st = document.createElement('style'); st.id = 'page-size'; document.head.appendChild(st); }
+    st.textContent = '@page { size: ' + (isMobileDevice() ? 'A3' : 'A4') + ' portrait; margin: 10mm; }';
+}
+function printDoc() { saveNow(); updateFileTitle(); applyPageSize(); window.print(); }
 
 /* ============ suggestion lists: Detail column + Note/tag under Other ============ */
 const LISTS = { detail: { key: K.presets, def: DEFAULT_PRESETS, arr: [] }, note: { key: K.tags, def: DEFAULT_TAGS, arr: [] } };
@@ -1160,6 +1165,20 @@ async function syncNow(silent, pushOnly) {
         if (!silent) toast('Sync failed: ' + e.message);
     } finally { SYNC.busy = false; renderList(); renderSync(); }
 }
+let autoTried = false;
+async function autoConnect() {   // first visit on a device: do "Save & test" by itself when the server answers
+    if (autoTried || syncOn() || lget(K.syncon, '') === '0' || location.protocol === 'file:') return;
+    autoTried = true;
+    try {
+        const h = await api('GET', '/health');
+        if (!h || h.ok !== true) return;
+        if (h.needsPasscode && !apiKey()) { toast('Notion is ready — open ⚙ Notion settings and enter the passcode once'); return; }
+        await api('GET', '/ping');
+        lset(K.syncon, '1'); renderSync(); renderList();
+        toast('Connected to Notion automatically');
+        syncNow(true, false);
+    } catch (e) { if (e.status && e.status !== 404) toast('Notion is not ready: ' + e.message); }
+}
 function syncSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(true, false), 1500); }
 function manualSync() {
     if (!syncOn()) { openSettings(); return; }
@@ -1225,13 +1244,13 @@ $('btn-menu').addEventListener('click', () => toggleSidebar(true));
 $('backdrop').addEventListener('click', () => toggleSidebar(false));
 window.addEventListener('error', (e) => { toast('Error: ' + (e.message || 'unknown') + ' (saved data is safe — try refreshing the page)'); });
 window.addEventListener('unhandledrejection', () => { toast('Something went wrong; saved data is safe'); });
-window.addEventListener('beforeprint', () => { updateFileTitle(); fitCompanyName(); });
+window.addEventListener('beforeprint', () => { updateFileTitle(); applyPageSize(); fitCompanyName(); });
 window.addEventListener('resize', fitCompanyName);
 window.addEventListener('load', fitCompanyName);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCompanyName);
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) saveNow();
-    else if (syncOn()) { const last = parseInt(lget(K.lastsync, '0'), 10) || 0; if (Date.now() - last > 60000) syncNow(true, false); }
+    else if (syncOn()) { const last = parseInt(lget(K.lastsync, '0'), 10) || 0; if (Date.now() - last > 15000) syncNow(true, false); }
 });
 window.addEventListener('pagehide', saveNow);
 window.addEventListener('online', () => { if (syncOn()) syncNow(true, false); });
@@ -1265,7 +1284,9 @@ if (window.matchMedia) {
     else { const d = blankDoc(); mutate((s) => { s[d.id] = d; }); populate(d); }
     setMsg(storageOk ? 'Ready · auto-save on' : 'Cannot save to this device!', !storageOk);
     renderSync();
+    applyPageSize();
     if (syncOn()) setTimeout(() => syncNow(true, false), 800);
+    else setTimeout(autoConnect, 600);
 })();
 </script>
 </body>
