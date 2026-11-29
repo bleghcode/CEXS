@@ -136,6 +136,10 @@
     .t-row:nth-child(even) { background: color-mix(in srgb, var(--tint) 35%, transparent); }
     .cell { display: block; padding: .2rem .45rem; min-width: 0; }
     .cl { display: none; }
+    .c-note { grid-column: 2 / 6; display: none; align-items: center; gap: .3rem; padding-top: 0; }
+    .c-note::before { content: '#'; color: var(--brand-t); font-weight: 700; font-size: .8rem; opacity: .8; }
+    .t-row.show-note .c-note { display: flex; }
+    .c-note input { font-size: .8rem; color: var(--muted); font-style: italic; padding: .1rem .15rem .4rem; }
     .cell input { padding: .35rem .15rem; min-height: 2rem; }
     .cell input.num { text-align: right; font-variant-numeric: tabular-nums; }
     .row-del { background: none; border: none; color: #ef4444; font-size: 1.15rem; line-height: 1; padding: 0; width: 28px; height: 28px; border-radius: 4px; opacity: .45; justify-self: center; }
@@ -206,6 +210,10 @@
         .t-row .row-del { grid-column: 3; grid-row: 1; justify-self: end; width: 40px; height: 40px; font-size: 1.4rem; margin-right: .2rem; }
         .t-row .c-detail { grid-column: 1 / -1; grid-row: 2; }
         .t-row .c-rate { grid-column: 1; grid-row: 3; } .t-row .c-adv { grid-column: 2; grid-row: 3; } .t-row .c-oth { grid-column: 3; grid-row: 3; }
+        .t-row .c-note { grid-column: 1 / -1; grid-row: 4; }
+        .t-row.show-note .c-note { display: block; }
+        .c-note::before { display: none; }
+        .c-note input { font-style: normal; color: var(--text); }
         .cl { display: block; font-size: .62rem; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
         .cell { padding: .15rem .25rem; }
         .cell input { font-size: 16px; min-height: 2.6rem; padding: .4rem .6rem; border: 1px solid var(--fieldline); border-radius: 8px; background: var(--field); }
@@ -238,6 +246,9 @@
         .t-row, .t-row:nth-child(even) { border: none; border-bottom: 1px solid var(--soft); border-radius: 0; background: transparent !important; padding: 0; margin: 0; }
         .cell input { border: none !important; background: transparent !important; min-height: 0; padding: .2rem .15rem; }
         .cl { display: none !important; }
+        .c-note, .t-row.show-note .c-note { display: none !important; }
+        .t-row.has-note .c-note { display: flex !important; grid-column: 2 / 6; }
+        .c-note input { font-size: .72rem; padding: 0 .15rem .25rem !important; }
         input[type=date]::-webkit-calendar-picker-indicator { display: none; }
         input.empty { color: transparent !important; }
         .cols { -webkit-print-color-adjust: exact; }
@@ -252,7 +263,7 @@
         <div class="sb-head">
             <div class="sb-title">Tour Expense Sheet</div>
             <button class="btn btn-primary btn-block" id="btn-new">+ New sheet</button>
-            <input type="search" id="search" class="search" placeholder="Search ref / group / guide / detail">
+            <input type="search" id="search" class="search" placeholder="Search ref / name / guide / detail / note">
         </div>
         <div class="doc-list" id="doc-list"></div>
         <div class="sb-foot">
@@ -261,6 +272,7 @@
                 <button class="btn btn-ghost" id="btn-settings">⚙ Notion settings</button>
             </div>
             <button class="btn btn-ghost btn-block" id="btn-manage">📋 Manage detail list</button>
+            <button class="btn btn-ghost btn-block" id="btn-manage-tags">🏷 Manage note tags</button>
             <button class="btn btn-ghost btn-block" id="btn-export-all">Back up all data (.json)</button>
             <button class="btn btn-ghost btn-block" id="btn-import">Import from backup file</button>
             <input type="file" id="import-file" accept=".json,application/json" hidden>
@@ -300,12 +312,12 @@
             <div class="divider"></div>
 
             <div class="info" id="info">
-                <div class="fld wide"><span class="lbl">Customer / Group</span><input type="text" data-h="group" placeholder="Customer / group name" autocomplete="off"></div>
+                <div class="fld wide"><span class="lbl">Name</span><input type="text" data-h="group" placeholder="Name" autocomplete="off"></div>
                 <div class="fld"><span class="lbl">Guide</span><input type="text" data-h="guide" placeholder="—" autocomplete="off"></div>
                 <div class="fld"><span class="lbl">Car / Driver</span><input type="text" data-h="car" placeholder="—" autocomplete="off"></div>
                 <div class="fld"><span class="lbl">Pax</span><input type="text" data-h="pax" placeholder="—" autocomplete="off"></div>
                 <div class="fld period"><span class="lbl">Tour period</span><div class="range"><input type="date" data-h="from" aria-label="From"><span>–</span><input type="date" data-h="to" aria-label="To"></div></div>
-                <div class="fld"><span class="lbl">Cash advance received</span><input type="text" inputmode="decimal" data-h="cash" placeholder="—" autocomplete="off"></div>
+                <div class="fld"><span class="lbl">Cash advance received</span><input type="text" inputmode="numeric" data-h="cash" placeholder="—" autocomplete="off"></div>
                 <div class="fld"><span class="lbl">Remark</span><input type="text" data-h="remark" placeholder="—" autocomplete="off"></div>
             </div>
             <div class="filter-note" id="filter-note"></div>
@@ -319,7 +331,7 @@
         </div>
 
         <div class="help no-print">
-            💡 <b>How to use:</b> 1 sheet = 1 tour / group · fill one row per expense: <b>Date</b>, <b>Detail</b> (running order of events), then the amount in <b>Rate</b> (agreed / fixed fees), <b>Advance</b> (paid out of advance money) or <b>Other</b> (extras) · press <b>Enter</b> in an amount box to jump to the next row (a new row is added at the end)
+            💡 <b>How to use:</b> 1 sheet = 1 tour / group · fill one row per expense: <b>Date</b>, <b>Detail</b> (running order of events), then the amount in <b>Rate</b> (agreed / fixed fees), <b>Advance</b> (paid out of advance money) or <b>Other</b> (extras) · press <b>Enter</b> in an amount box to jump to the next row (a new row is added at the end) · amounts are whole numbers and show a comma every 3 digits · once you enter an <b>Other</b> amount, a <b>Note / tag</b> line appears under the row (e.g. Tips, Drinking water, Emergency parking)
             <br>The buttons at the top filter the rows by column (Rate / Advance / Other), by text, or by date range — totals show both <b>All</b> and <b>Filtered</b>, and printing only prints the filtered rows · <b>↕ Sort by date</b> puts rows in date order · anything you delete can be restored with “Undo”
             <br>☁ Data is saved on this device instantly and copied to Notion automatically when sync is on (⚙ Notion settings). You can keep working offline — it syncs next time.
         </div>
@@ -329,7 +341,7 @@
 <!-- Manage detail list -->
 <div class="modal-back no-print" id="manage-modal" hidden>
     <div class="modal">
-        <div class="modal-head"><b>Detail list<small>Suggestions that pop up while typing in the Detail column</small></b><button class="btn btn-ghost" id="manage-close">Close</button></div>
+        <div class="modal-head"><b id="manage-title">Detail list<small id="manage-sub">Suggestions that pop up while typing in the Detail column</small></b><button class="btn btn-ghost" id="manage-close">Close</button></div>
         <div class="m-add">
             <input type="text" id="manage-new" placeholder="Type a name, press Enter to add" autocomplete="off">
             <button class="btn btn-primary" id="manage-add">Add</button>
@@ -340,7 +352,7 @@
             <button class="btn btn-ghost" id="manage-bulk-add">Add all</button>
         </details>
         <div class="m-list" id="manage-list"></div>
-        <div class="sb-note">The list is only a helper; it does not change sheets you have already made.</div>
+        <div class="sb-note">The list is only a helper; it does not change rows you have already filled in.</div>
     </div>
 </div>
 
@@ -371,13 +383,14 @@
 
 /* ============ constants ============ */
 const K = {
-    docs: 'tes:v1:docs', cur: 'tes:v1:current', backup: 'tes:v1:lastBackup', presets: 'tes:v1:presets', theme: 'tcs:v1:theme',
+    docs: 'tes:v1:docs', cur: 'tes:v1:current', backup: 'tes:v1:lastBackup', presets: 'tes:v1:presets', tags: 'tes:v1:tags', theme: 'tcs:v1:theme',
     api: 'tes:v1:api', key: 'tes:v1:key', syncon: 'tes:v1:syncon', dels: 'tes:v1:dels', lastsync: 'tes:v1:lastsync'
 };
 const APP_VERSION = '1.0.0';
 const DEFAULT_COMPANY = 'INDOSIAMCEYLON INTERNATIONAL';
 const DEFAULT_ADDRESS = '94 Ratchaprarop Road, Thanon Phaya Thai, Ratchathewi, Bangkok 10400';
 const DEFAULT_PRESETS = ['Guide fee', 'Car hire', 'Toll fee', 'Parking', 'Fuel', 'Drinking water', 'Tips', 'Entrance fee', 'Lunch', 'Dinner', 'Boat fee'];
+const DEFAULT_TAGS = ['Tips', 'Drinking water', 'Emergency parking', 'Toll', 'Gift', 'Others'];
 const MAX_LINES = 500, START_ROWS = 6;
 const AMT = ['rate', 'advance', 'other'];
 const AMT_LABEL = { rate: 'Rate', advance: 'Advance', other: 'Other' };
@@ -388,7 +401,6 @@ let docs = {};
 let loading = false, storageOk = true, dirty = false, loadedAt = 0, lastSize = 0, sizeWarned = false;
 let saveTimer = null, syncTimer = null;
 let FILTER = { cat: 'all', q: '', from: '', to: '' };
-let PRESETS = [];
 
 const $ = (id) => document.getElementById(id);
 const str = (v) => (v == null ? '' : String(v));
@@ -403,14 +415,28 @@ function shortTime(ts) {
 function todayISO() { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
 const isISO = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
 function dm(iso) { return isISO(iso) ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }
-function cleanAmt(v) {
-    v = str(v).replace(/,/g, '').replace(/[^\d.]/g, '');
-    const i = v.indexOf('.'); if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '');
-    return v.slice(0, 14);
+function cleanAmt(v) {   // typed / pasted text -> digits only (anything after a decimal point is dropped)
+    return str(v).split('.')[0].replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
 }
-function fixAmt(v) { v = cleanAmt(v); if (v === '') return ''; const n = parseFloat(v); return Number.isFinite(n) && n !== 0 ? n.toFixed(2) : ''; }
+function fixAmt(v) {     // stored / imported value -> whole number string ('' when zero); old decimals are rounded
+    const n = Math.round(parseFloat(str(v).replace(/,/g, '')));
+    return Number.isFinite(n) && n > 0 ? String(Math.min(n, 999999999999)) : '';
+}
+function fmtDigits(raw) { return str(raw).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function fmtAmtInput(t) { // reformat an amount box as the user types (keeps the caret in place) and return the digits
+    const pos = t.selectionStart == null ? t.value.length : t.selectionStart;
+    const digitsBefore = t.value.slice(0, pos).replace(/\D/g, '').length;
+    const raw = cleanAmt(t.value), shown = fmtDigits(raw);
+    if (shown !== t.value) {
+        t.value = shown;
+        let n = 0, p = 0;
+        if (digitsBefore > 0) { for (p = 0; p < shown.length; p++) { if (shown[p] !== ',') n++; if (n >= digitsBefore) { p++; break; } } }
+        try { t.setSelectionRange(p, p); } catch (e) { /* not supported */ }
+    }
+    return raw;
+}
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
-const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const clean = (v) => str(v).replace(/\s+/g, ' ').trim();
 
 /* ============ storage ============ */
@@ -430,7 +456,7 @@ function lget(k, d) { try { const v = localStorage.getItem(k); return v == null 
 function lset(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 
 /* ============ data model ============ */
-function newLine(date) { return { id: newId(), date: date || '', detail: '', rate: '', advance: '', other: '' }; }
+function newLine(date) { return { id: newId(), date: date || '', detail: '', rate: '', advance: '', other: '', note: '' }; }
 function blankDoc() {
     const lines = []; for (let i = 0; i < START_ROWS; i++) lines.push(newLine());
     return {
@@ -438,7 +464,7 @@ function blankDoc() {
         date: longDate(), ref: '', group: '', guide: '', car: '', pax: '', from: '', to: '', cash: '', remark: '', lines
     };
 }
-const lineBlank = (l) => !l.detail.trim() && !l.rate && !l.advance && !l.other;   // a row with only a date counts as empty (not printed, not synced)
+const lineBlank = (l) => !l.detail.trim() && !l.rate && !l.advance && !l.other && !(l.note || '').trim();   // a row with only a date counts as empty (not printed, not synced)
 const lineSum = (l) => num(l.rate) + num(l.advance) + num(l.other);
 function isBlank(d) {
     if (!d) return false;
@@ -470,7 +496,7 @@ function normalizeDoc(x) {
         const lid = str(l.id);
         out.lines.push({
             id: /^[A-Za-z0-9_-]{4,64}$/.test(lid) ? lid : newId() + i, date: isISO(l.date) ? l.date : '', detail: str(l.detail),
-            rate: fixAmt(l.rate), advance: fixAmt(l.advance), other: fixAmt(l.other)
+            rate: fixAmt(l.rate), advance: fixAmt(l.advance), other: fixAmt(l.other), note: str(l.note).slice(0, 300)
         });
     });
     const seen = new Set(); out.lines.forEach((l) => { if (seen.has(l.id)) l.id = newId(); seen.add(l.id); });
@@ -485,17 +511,19 @@ function fieldInput(type, f, val, ph) {
     const i = document.createElement('input');
     i.type = type; i.dataset.f = f; i.value = val || ''; i.placeholder = ph || ''; i.autocomplete = 'off';
     if (type === 'date') i.classList.toggle('empty', !val);
-    if (type === 'text' && AMT.includes(f)) { i.inputMode = 'decimal'; i.className = 'num'; i.maxLength = 14; }
+    if (type === 'text' && AMT.includes(f)) { i.inputMode = 'numeric'; i.className = 'num'; i.maxLength = 15; i.value = fmtDigits(val); }
     return i;
 }
 function buildRow(l, i) {
-    const r = el('div', 't-row' + (lineBlank(l) ? ' blank' : '')); r.dataset.i = i;
+    const hasNote = !!(l.note || '').trim();
+    const r = el('div', 't-row' + (lineBlank(l) ? ' blank' : '') + (l.other || hasNote ? ' show-note' : '') + (hasNote ? ' has-note' : '')); r.dataset.i = i;
+    const note = fieldInput('text', 'note', l.note, 'Note / tag for Other'); note.dataset.ac = 'note'; note.maxLength = 300;
     const det = fieldInput('text', 'detail', l.detail, 'Detail'); det.dataset.ac = 'detail';
     const del = el('button', 'row-del no-print', '×'); del.type = 'button'; del.dataset.act = 'del-row'; del.title = 'Delete this row'; del.setAttribute('aria-label', 'Delete row');
     r.append(
         cell('c-date', 'Date', fieldInput('date', 'date', l.date)), cell('c-detail', 'Detail', det),
-        cell('c-rate', 'Rate', fieldInput('text', 'rate', l.rate, '0.00')), cell('c-adv', 'Advance', fieldInput('text', 'advance', l.advance, '0.00')),
-        cell('c-oth', 'Other', fieldInput('text', 'other', l.other, '0.00')), del
+        cell('c-rate', 'Rate', fieldInput('text', 'rate', l.rate, '0')), cell('c-adv', 'Advance', fieldInput('text', 'advance', l.advance, '0')),
+        cell('c-oth', 'Other', fieldInput('text', 'other', l.other, '0')), del, cell('c-note', 'Note / tag (Other)', note)
     );
     return r;
 }
@@ -508,7 +536,7 @@ function filterActive() { return FILTER.cat !== 'all' || FILTER.q.trim() || FILT
 function passes(l) {
     if (lineBlank(l)) return false;
     if (FILTER.cat !== 'all' && num(l[FILTER.cat]) === 0) return false;
-    if (FILTER.q.trim() && !l.detail.toLowerCase().includes(FILTER.q.trim().toLowerCase())) return false;
+    if (FILTER.q.trim() && !(l.detail + ' ' + (l.note || '')).toLowerCase().includes(FILTER.q.trim().toLowerCase())) return false;
     if (FILTER.from && (!l.date || l.date < FILTER.from)) return false;
     if (FILTER.to && (!l.date || l.date > FILTER.to)) return false;
     return true;
@@ -543,7 +571,7 @@ function renderFilters(all) {
         b.addEventListener('click', () => { FILTER.cat = k; summary(); });
         f.appendChild(b);
     });
-    const q = document.createElement('input'); q.type = 'search'; q.className = 'f-search'; q.placeholder = 'Search detail'; q.value = FILTER.q; q.autocomplete = 'off';
+    const q = document.createElement('input'); q.type = 'search'; q.className = 'f-search'; q.placeholder = 'Search detail / note'; q.value = FILTER.q; q.autocomplete = 'off';
     q.addEventListener('input', () => { FILTER.q = q.value; applyFilter(); updateFilteredTotals(); });
     const d1 = document.createElement('input'); d1.type = 'date'; d1.className = 'f-date'; d1.value = FILTER.from; d1.title = 'From date'; d1.setAttribute('aria-label', 'Filter from date');
     const d2 = document.createElement('input'); d2.type = 'date'; d2.className = 'f-date'; d2.value = FILTER.to; d2.title = 'To date'; d2.setAttribute('aria-label', 'Filter to date');
@@ -573,7 +601,7 @@ function applyFilter() {
     n.classList.toggle('on', !!act);
     const parts = [];
     if (FILTER.cat !== 'all') parts.push(AMT_LABEL[FILTER.cat] + ' only');
-    if (FILTER.q.trim()) parts.push('detail contains “' + FILTER.q.trim() + '”');
+    if (FILTER.q.trim()) parts.push('detail / note contains “' + FILTER.q.trim() + '”');
     if (FILTER.from || FILTER.to) parts.push('dates ' + (dm(FILTER.from) || '…') + ' – ' + (dm(FILTER.to) || '…'));
     n.textContent = act ? 'Filtered: ' + parts.join(' · ') : '';
 }
@@ -590,14 +618,16 @@ $('sheet').addEventListener('input', (e) => {
     else if (t.id === 'address') D.address = t.innerText.replace(/\n{3,}/g, '\n\n').trim();
     else if (t.dataset && t.dataset.h) {
         const f = t.dataset.h;
-        D[f] = f === 'cash' ? (t.value = cleanAmt(t.value)) : t.value;
+        D[f] = f === 'cash' ? fmtAmtInput(t) : t.value;
         if (f === 'from' || f === 'to') updateFileTitle();
     } else if (t.dataset && t.dataset.f) {
         const x = rowCtx(t); if (!x.l) return;
         const f = t.dataset.f;
-        if (AMT.includes(f)) t.value = cleanAmt(t.value);
-        x.l[f] = t.value;
+        x.l[f] = AMT.includes(f) ? fmtAmtInput(t) : t.value;
         x.r.classList.toggle('blank', lineBlank(x.l));
+        const hn = !!(x.l.note || '').trim();
+        x.r.classList.toggle('show-note', !!x.l.other || hn);
+        x.r.classList.toggle('has-note', hn);
     } else return;
     summary();
     scheduleSave();
@@ -606,12 +636,12 @@ $('sheet').addEventListener('change', (e) => { const t = e.target; if (t.dataset
 /* tidy text when leaving a field */
 $('sheet').addEventListener('focusout', (e) => {
     const t = e.target;
-    if (D && !loading && t.dataset && (AMT.includes(t.dataset.f) || t.dataset.h === 'cash') && t.value) {
-        const v = fixAmt(t.value);
-        if (v !== t.value) { t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (D && !loading && t.dataset && (AMT.includes(t.dataset.f) || t.dataset.h === 'cash')) {
+        const nv = fmtDigits(fixAmt(t.value));
+        if (nv !== t.value) { t.value = nv; t.dispatchEvent(new Event('input', { bubbles: true })); }
         return;
     }
-    if (!D || loading || !t.dataset || !(t.dataset.f === 'detail' || ['group', 'guide', 'car'].includes(t.dataset.h))) return;
+    if (!D || loading || !t.dataset || !(t.dataset.f === 'detail' || t.dataset.f === 'note' || ['group', 'guide', 'car'].includes(t.dataset.h))) return;
     const v = clean(t.value);
     if (v === t.value) return;
     t.value = v; t.dispatchEvent(new Event('input', { bubbles: true }));
@@ -619,14 +649,16 @@ $('sheet').addEventListener('focusout', (e) => {
 /* Enter = next row (adds a new row at the end) */
 $('sheet').addEventListener('keydown', (e) => {
     const t = e.target;
+    if (t.dataset && (AMT.includes(t.dataset.f) || t.dataset.h === 'cash') && ['.', ',', '-', '+', 'e', 'E'].includes(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); return; }
     if (e.key !== 'Enter' || !t.dataset || !t.dataset.f || e.isComposing) return;
     if (t.dataset.ac && ac.el && !ac.el.hidden && ac.idx >= 0) return;
     const x = rowCtx(t); if (!x.r) return;
     e.preventDefault();
     let next = x.r.nextElementSibling;
     while (next && next.classList.contains('hide')) next = next.nextElementSibling;
-    if (!next) { if (filterActive()) return; addRow(t.dataset.f); return; }
-    const n = next.querySelector('[data-f="' + t.dataset.f + '"]'); if (n) { n.focus(); if (n.select) n.select(); }
+    const fld = t.dataset.f === 'note' ? 'detail' : t.dataset.f;
+    if (!next) { if (filterActive()) return; addRow(fld); return; }
+    const n = next.querySelector('[data-f="' + fld + '"]'); if (n) { n.focus(); if (n.select) n.select(); }
 });
 function focusRow(i, f) { const r = document.querySelector('#rows .t-row[data-i="' + i + '"]'); const n = r && r.querySelector('[data-f="' + f + '"]'); if (n) { n.focus(); } }
 function addRow(focusField) {
@@ -712,7 +744,7 @@ function populate(d) {
     $('address').innerText = d.address || '';
     $('current-date').value = d.date || '';
     $('ref-input').value = d.ref || '';
-    document.querySelectorAll('#info [data-h]').forEach((i) => { i.value = d[i.dataset.h] || ''; if (i.type === 'date') i.classList.toggle('empty', !i.value); });
+    document.querySelectorAll('#info [data-h]').forEach((i) => { i.value = i.dataset.h === 'cash' ? fmtDigits(d.cash) : (d[i.dataset.h] || ''); if (i.type === 'date') i.classList.toggle('empty', !i.value); });
     FILTER = { cat: 'all', q: '', from: '', to: '' };
     render();
     fitCompanyName(); updateFileTitle();
@@ -768,7 +800,7 @@ function renderList() {
     const box = $('doc-list');
     const q = ($('search').value || '').trim().toLowerCase();
     box.textContent = '';
-    const hay = (d) => [d.ref, d.group, d.guide, d.car, d.remark].concat(d.lines.map((l) => l.detail)).join(' ').toLowerCase();
+    const hay = (d) => [d.ref, d.group, d.guide, d.car, d.remark].concat(d.lines.map((l) => l.detail + ' ' + (l.note || ''))).join(' ').toLowerCase();
     const list = sortedDocs().filter((d) => !q || hay(d).includes(q));
     if (!list.length) box.appendChild(el('div', 'list-empty', q ? 'No results' : 'No sheets yet'));
     const on = syncOn();
@@ -814,7 +846,7 @@ function exportAll() {
     saveNow();
     const all = sortedDocs();
     if (!all.length) { toast('No sheets to back up'); return; }
-    download('tour-expense-backup-' + stamp() + '.json', JSON.stringify({ app: 'tour-expense-sheet', version: 1, exportedAt: new Date().toISOString(), docs: all, presets: PRESETS }, null, 1));
+    download('tour-expense-backup-' + stamp() + '.json', JSON.stringify({ app: 'tour-expense-sheet', version: 1, exportedAt: new Date().toISOString(), docs: all, presets: LISTS.detail.arr, tags: LISTS.note.arr }, null, 1));
     lset(K.backup, String(Date.now()));
     renderBackupNote(); toast('Backed up ' + all.length + ' sheet' + (all.length === 1 ? '' : 's'));
 }
@@ -835,7 +867,8 @@ function importFile(input) {
         const incoming = (Array.isArray(list) ? list : []).map(normalizeDoc).filter(isTrue);
         if (!incoming.length) { toast('No sheets found in this file'); return; }
         saveNow();
-        if (data && Array.isArray(data.presets)) data.presets.forEach((p) => addPreset(p, true));
+        if (data && Array.isArray(data.presets)) data.presets.forEach((p) => addToList('detail', p));
+        if (data && Array.isArray(data.tags)) data.tags.forEach((p) => addToList('note', p));
         let added = 0, updated = 0, skipped = 0;
         const ok = mutate((s) => {
             incoming.forEach((d) => {
@@ -880,38 +913,46 @@ function updateFileTitle() {
 }
 function printDoc() { saveNow(); updateFileTitle(); window.print(); }
 
-/* ============ detail suggestions list ============ */
-function readPresets() {
-    const raw = lget(K.presets, null);
-    if (raw == null) return DEFAULT_PRESETS.slice();
-    try { const a = JSON.parse(raw); return Array.isArray(a) ? a.map((x) => clean(x)).filter(Boolean) : DEFAULT_PRESETS.slice(); } catch (e) { return DEFAULT_PRESETS.slice(); }
+/* ============ suggestion lists: Detail column + Note/tag under Other ============ */
+const LISTS = { detail: { key: K.presets, def: DEFAULT_PRESETS, arr: [] }, note: { key: K.tags, def: DEFAULT_TAGS, arr: [] } };
+function readList(kind) {
+    const L = LISTS[kind], raw = lget(L.key, null);
+    if (raw == null) return L.def.slice();
+    try { const a = JSON.parse(raw); return Array.isArray(a) ? a.map((x) => clean(x)).filter(Boolean) : L.def.slice(); } catch (e) { return L.def.slice(); }
 }
-function writePresets() { lset(K.presets, JSON.stringify(PRESETS)); }
-function addPreset(name, quiet) {
+function writeList(kind) { lset(LISTS[kind].key, JSON.stringify(LISTS[kind].arr)); }
+function addToList(kind, name) {
     name = clean(name); if (!name) return false;
-    if (PRESETS.some((p) => p.toLowerCase() === name.toLowerCase())) return false;
-    PRESETS.push(name); if (!quiet) writePresets(); else writePresets();
-    return true;
+    const a = LISTS[kind].arr;
+    if (a.some((p) => p.toLowerCase() === name.toLowerCase())) return false;
+    a.push(name); writeList(kind); return true;
 }
 const sortTh = (arr) => arr.slice().sort((a, b) => a.localeCompare(b, 'th'));
-function openManage() { PRESETS = readPresets(); renderManage(); $('manage-modal').hidden = false; toggleSidebar(false); setTimeout(() => $('manage-new').focus(), 50); }
+let manageKind = 'detail';
+const MANAGE_TEXT = { detail: ['Detail list', 'Suggestions that pop up while typing in the Detail column'], note: ['Note tags', 'Quick tags for the note under Other (e.g. Tips, Drinking water)'] };
+function openManage(kind) {
+    manageKind = kind; LISTS[kind].arr = readList(kind);
+    $('manage-title').firstChild.textContent = MANAGE_TEXT[kind][0]; $('manage-sub').textContent = MANAGE_TEXT[kind][1];
+    renderManage(); $('manage-modal').hidden = false; toggleSidebar(false); setTimeout(() => $('manage-new').focus(), 50);
+}
 function closeManage() { $('manage-modal').hidden = true; }
 function renderManage() {
-    const box = $('manage-list'); box.textContent = '';
-    if (!PRESETS.length) box.appendChild(el('div', 'list-empty', 'Nothing in this list yet'));
-    sortTh(PRESETS).forEach((name) => {
+    const L = LISTS[manageKind], box = $('manage-list'); box.textContent = '';
+    if (!L.arr.length) box.appendChild(el('div', 'list-empty', 'Nothing in this list yet'));
+    sortTh(L.arr).forEach((name) => {
         const row = el('div', 'm-row');
         const i = document.createElement('input'); i.type = 'text'; i.value = name; i.autocomplete = 'off';
         i.addEventListener('change', () => {
             const nn = clean(i.value);
             if (!nn) { i.value = name; return; }
-            if (nn.toLowerCase() !== name.toLowerCase() && PRESETS.some((x) => x.toLowerCase() === nn.toLowerCase())) { toast('That name already exists'); i.value = name; return; }
-            PRESETS = PRESETS.map((x) => (x === name ? nn : x)); writePresets(); renderManage();
+            if (nn.toLowerCase() !== name.toLowerCase() && L.arr.some((x) => x.toLowerCase() === nn.toLowerCase())) { toast('That name already exists'); i.value = name; return; }
+            L.arr = L.arr.map((x) => (x === name ? nn : x)); writeList(manageKind); renderManage();
         });
         const del = el('button', 'm-del', '×'); del.title = 'Remove from list'; del.type = 'button';
         del.addEventListener('click', () => {
-            PRESETS = PRESETS.filter((x) => x !== name); writePresets(); renderManage();
-            toast('Removed “' + name + '”', 'Undo', () => { addPreset(name); renderManage(); });
+            const kind = manageKind;
+            L.arr = L.arr.filter((x) => x !== name); writeList(kind); renderManage();
+            toast('Removed “' + name + '”', 'Undo', () => { addToList(kind, name); if (manageKind === kind) renderManage(); });
         });
         row.append(i, del); box.appendChild(row);
     });
@@ -919,25 +960,26 @@ function renderManage() {
 function manageAddOne() {
     const i = $('manage-new'), name = i.value.trim();
     if (!name) return;
-    const added = addPreset(name);
+    const added = addToList(manageKind, name);
     i.value = ''; renderManage();
     toast(added ? 'Added “' + clean(name) + '”' : 'That name already exists');
     i.focus();
 }
 function manageAddBulk() {
     const lines = $('manage-bulk').value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-    let n = 0; lines.forEach((l) => { if (addPreset(l)) n++; });
+    let n = 0; lines.forEach((l) => { if (addToList(manageKind, l)) n++; });
     $('manage-bulk').value = ''; renderManage();
     toast('Added ' + n + ' item' + (n === 1 ? '' : 's') + (lines.length - n ? ' (' + (lines.length - n) + ' duplicate)' : ''));
 }
-$('btn-manage').addEventListener('click', openManage);
+$('btn-manage').addEventListener('click', () => openManage('detail'));
+$('btn-manage-tags').addEventListener('click', () => openManage('note'));
 $('manage-close').addEventListener('click', closeManage);
 $('manage-modal').addEventListener('click', (e) => { if (e.target === $('manage-modal')) closeManage(); });
 $('manage-add').addEventListener('click', manageAddOne);
 $('manage-new').addEventListener('keydown', (e) => { if (e.key === 'Enter') manageAddOne(); });
 $('manage-bulk-add').addEventListener('click', manageAddBulk);
 
-/* ============ autocomplete (Detail column) ============ */
+/* ============ autocomplete (Detail column and Note/tag) ============ */
 const ac = { el: null, input: null, items: [], idx: -1 };
 function acEnsure() {
     if (ac.el) return;
@@ -947,12 +989,13 @@ function acEnsure() {
     document.body.appendChild(ac.el);
 }
 function acOptions(input) {
+    const arr = (LISTS[input.dataset.ac] || LISTS.detail).arr;
     const raw = input.value.trim(), q = raw.toLowerCase();
-    const exact = PRESETS.some((n) => n.toLowerCase() === q);
-    const list = (exact || !q) ? PRESETS : PRESETS.filter((n) => n.toLowerCase().includes(q));
+    const exact = arr.some((n) => n.toLowerCase() === q);
+    const list = (exact || !q) ? arr : arr.filter((n) => n.toLowerCase().includes(q));
     const items = sortTh(list).slice(0, 40).map((n) => ({ label: n, val: n }));
     if (q && !exact) items.push({ label: '+ Add “' + raw + '” to the list', val: raw, add: true });
-    if (!items.length) items.push({ label: 'List is empty — type a detail, then choose “+ Add”', hint: true });
+    if (!items.length) items.push({ label: 'List is empty — type something, then choose “+ Add”', hint: true });
     return items;
 }
 function acShow(input) {
@@ -971,11 +1014,12 @@ function acMark() { [...ac.el.children].forEach((c, i) => { c.classList.toggle('
 function acPick(i) {
     const it = ac.items[i], input = ac.input;
     if (!it || it.hint || !input) return;
+    const kind = input.dataset.ac;
     input.value = it.val;
-    if (it.add) { addPreset(it.val); toast('Added “' + it.val + '” to the list'); }
+    if (it.add) { addToList(kind, it.val); toast('Added “' + it.val + '” to the list'); }
     input.dispatchEvent(new Event('input', { bubbles: true }));
     acHide();
-    const row = input.closest('.t-row'); const next = row && row.querySelector('[data-f="rate"]'); if (next) next.focus();
+    if (kind === 'detail') { const row = input.closest('.t-row'); const next = row && row.querySelector('[data-f="rate"]'); if (next) next.focus(); }
 }
 const isAc = (t) => t && t.matches && t.matches('input[data-ac]');
 document.addEventListener('focusin', (e) => { if (isAc(e.target) && $('sheet').contains(e.target)) acShow(e.target); else acHide(); });
@@ -1043,7 +1087,7 @@ async function pushDoc(d) {
     const stampv = d.updatedAt;
     const payload = {
         ref: d.ref, group: d.group, guide: d.guide, car: d.car, pax: d.pax, from: d.from, to: d.to, cash: d.cash, remark: d.remark, updatedAt: stampv,
-        lines: d.lines.filter((l) => !lineBlank(l)).map((l) => ({ id: l.id, date: l.date, detail: l.detail, rate: l.rate, advance: l.advance, other: l.other }))
+        lines: d.lines.filter((l) => !lineBlank(l)).map((l) => ({ id: l.id, date: l.date, detail: l.detail, rate: l.rate, advance: l.advance, other: l.other, note: l.note }))
     };
     for (let i = 0; i < 40; i++) {
         const r = await api('PUT', '/sheets/' + encodeURIComponent(d.id), payload);
@@ -1192,7 +1236,8 @@ window.addEventListener('storage', (e) => {
         const cur = D && docs[D.id];
         if (cur && !dirty && (cur.updatedAt || 0) > loadedAt) { populate(cur); toast('Updated with changes made in another window'); } else renderList();
     }
-    if (e.key === K.presets) PRESETS = readPresets();
+    if (e.key === K.presets) LISTS.detail.arr = readList('detail');
+    if (e.key === K.tags) LISTS.note.arr = readList('note');
 });
 document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); toast('Saved'); } });
 if (window.matchMedia) {
@@ -1205,7 +1250,7 @@ if (window.matchMedia) {
     applyTheme(currentTheme());
     docs = readStore();
     Object.keys(docs).forEach((id) => { const n = normalizeDoc(docs[id]); if (n) { n.id = id; docs[id] = n; } else delete docs[id]; });
-    PRESETS = readPresets();
+    LISTS.detail.arr = readList('detail'); LISTS.note.arr = readList('note');
     $('app-version').textContent = 'Tour Expense Sheet v' + APP_VERSION;
     $('storage-banner').hidden = storageOk;
     const id = lget(K.cur, null);

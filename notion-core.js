@@ -75,7 +75,7 @@ const bySheetId = (id) => ({ property: 'SheetId', rich_text: { equals: id } });
 /* ---------- mapping ---------- */
 function sheetProps(sh, lineCount) {
     return {
-        Ref: titleW(sh.ref), SheetId: rtW(sh.id), Group: rtW(sh.group), Guide: rtW(sh.guide), Car: rtW(sh.car), Pax: rtW(sh.pax),
+        Ref: titleW(sh.ref), SheetId: rtW(sh.id), Name: rtW(sh.group), Guide: rtW(sh.guide), Car: rtW(sh.car), Pax: rtW(sh.pax),
         From: dateW(sh.from), To: dateW(sh.to), Cash: numW(sh.cash), Remark: rtW(sh.remark),
         UpdatedAt: { number: Number(sh.updatedAt) || Date.now() }, Lines: { number: lineCount }
     };
@@ -83,16 +83,16 @@ function sheetProps(sh, lineCount) {
 function readSheet(page) {
     const p = page.properties || {};
     return {
-        id: rtR(p.SheetId), ref: titleR(p.Ref), group: rtR(p.Group), guide: rtR(p.Guide), car: rtR(p.Car), pax: rtR(p.Pax),
+        id: rtR(p.SheetId), ref: titleR(p.Ref), group: rtR(p.Name), guide: rtR(p.Guide), car: rtR(p.Car), pax: rtR(p.Pax),
         from: dateR(p.From), to: dateR(p.To), cash: amt(numR(p.Cash)), remark: rtR(p.Remark),
         updatedAt: numR(p.UpdatedAt) || 0, lineCount: numR(p.Lines) || 0
     };
 }
-function lineHash(l, order) { return hash([l.date, l.detail, l.rate, l.advance, l.other, order].join('\u0001')); }
+function lineHash(l, order) { return hash([l.date, l.detail, l.rate, l.advance, l.other, l.note, order].join('\u0001')); }
 function lineProps(sid, l, order) {
     return {
         Detail: titleW(l.detail), SheetId: rtW(sid), LineId: rtW(l.id), Date: dateW(l.date),
-        Rate: numW(l.rate), Advance: numW(l.advance), Other: numW(l.other), Order: { number: order }, Hash: rtW(lineHash(l, order))
+        Rate: numW(l.rate), Advance: numW(l.advance), Other: numW(l.other), Note: rtW(l.note), Order: { number: order }, Hash: rtW(lineHash(l, order))
     };
 }
 /* Order values are kept as they are whenever the relative order is unchanged, so deleting or inserting a row in the
@@ -113,7 +113,7 @@ function assignOrder(lines, byLid) {
 }
 function readLine(page) {
     const p = page.properties || {};
-    return { id: rtR(p.LineId), date: dateR(p.Date), detail: titleR(p.Detail) === '(blank)' ? '' : titleR(p.Detail), rate: amt(numR(p.Rate)), advance: amt(numR(p.Advance)), other: amt(numR(p.Other)) };
+    return { id: rtR(p.LineId), date: dateR(p.Date), detail: titleR(p.Detail) === '(blank)' ? '' : titleR(p.Detail), rate: amt(numR(p.Rate)), advance: amt(numR(p.Advance)), other: amt(numR(p.Other)), note: rtR(p.Note) };
 }
 function cleanLine(x, i) {
     x = x && typeof x === 'object' ? x : {};
@@ -121,7 +121,7 @@ function cleanLine(x, i) {
     return {
         id: ID_RE.test(String(x.id || '')) ? String(x.id) : 'l' + i + hash(JSON.stringify(x)),
         date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? x.date : '',
-        detail: S(x.detail, 1500).trim(), rate: n(x.rate), advance: n(x.advance), other: n(x.other)
+        detail: S(x.detail, 1500).trim(), rate: n(x.rate), advance: n(x.advance), other: n(x.other), note: S(x.note, 300).trim()
     };
 }
 
@@ -207,16 +207,30 @@ async function setup(env, b) {
     if (!m) return fail(400, 'Please give the Notion page link or ID that will hold the two databases');
     const raw = m[0], parent = raw.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
     const c = makeClient(env);
-    const T = () => ({ rich_text: {} }), N = () => ({ number: {} }), D = () => ({ date: {} });
+    const T = () => ({ rich_text: {} }), N = () => ({ number: { format: 'number_with_commas' } }), P = () => ({ number: {} }), D = () => ({ date: {} });
     const sheets = await c.call('POST', '/databases', {
         parent: { type: 'page_id', page_id: parent }, title: [{ type: 'text', text: { content: 'Tour Expense Sheets' } }],
-        properties: { Ref: { title: {} }, SheetId: T(), Group: T(), Guide: T(), Car: T(), Pax: T(), From: D(), To: D(), Cash: N(), Remark: T(), UpdatedAt: N(), Lines: N() }
+        properties: { Ref: { title: {} }, Name: T(), Guide: T(), Car: T(), Pax: T(), From: D(), To: D(), Cash: N(), Remark: T(), SheetId: T(), UpdatedAt: P(), Lines: P() }
     });
     const lines = await c.call('POST', '/databases', {
         parent: { type: 'page_id', page_id: parent }, title: [{ type: 'text', text: { content: 'Tour Expense Lines' } }],
-        properties: { Detail: { title: {} }, SheetId: T(), LineId: T(), Date: D(), Rate: N(), Advance: N(), Other: N(), Order: N(), Hash: T() }
+        properties: { Detail: { title: {} }, Date: D(), Rate: N(), Advance: N(), Other: N(), Note: T(), SheetId: T(), LineId: T(), Order: P(), Hash: T() }
     });
     return ok({ NOTION_EXP_SHEETS_DB: sheets.id.replace(/-/g, ''), NOTION_EXP_LINES_DB: lines.id.replace(/-/g, '') });
+}
+
+/* Databases made by the first version have a "Group" column and no "Note" column: upgrade them in place. */
+async function ensureSchema(env) {
+    const c = makeClient(env);
+    const sh = await c.call('GET', '/databases/' + env.NOTION_EXP_SHEETS_DB);
+    const ln = await c.call('GET', '/databases/' + env.NOTION_EXP_LINES_DB);
+    const sp = sh.properties || {}, lp = ln.properties || {}, changed = [];
+    const sUp = {}, lUp = {};
+    if (!sp.Name) { if (sp.Group) sUp.Group = { name: 'Name' }; else sUp.Name = { rich_text: {} }; }
+    if (!lp.Note) lUp.Note = { rich_text: {} };
+    if (Object.keys(sUp).length) { await c.call('PATCH', '/databases/' + env.NOTION_EXP_SHEETS_DB, { properties: sUp }); changed.push('Name'); }
+    if (Object.keys(lUp).length) { await c.call('PATCH', '/databases/' + env.NOTION_EXP_LINES_DB, { properties: lUp }); changed.push('Note'); }
+    return changed;
 }
 
 /* ---------- router ---------- */
@@ -232,10 +246,8 @@ export async function handle(req, env) {
         if (parts[0] === 'setup' && method === 'POST') return await setup(env, req.body);
         if (!env.NOTION_EXP_SHEETS_DB || !env.NOTION_EXP_LINES_DB) return fail(500, 'Server is missing NOTION_EXP_SHEETS_DB / NOTION_EXP_LINES_DB (run setup first)');
         if (parts[0] === 'ping') {
-            const c = makeClient(env);
-            await c.call('GET', '/databases/' + env.NOTION_EXP_SHEETS_DB);
-            await c.call('GET', '/databases/' + env.NOTION_EXP_LINES_DB);
-            return ok({ ok: true });
+            const upgraded = await ensureSchema(env);
+            return ok({ ok: true, upgraded });
         }
         if (parts[0] === 'sheets') {
             if (parts.length === 1 && method === 'GET') return await listSheets(env);

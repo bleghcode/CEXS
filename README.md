@@ -48,14 +48,38 @@ npm start                # เปิด http://localhost:3000
    ระบบจะสร้างฐานข้อมูล 2 ตัวให้ (`Tour Expense Sheets`, `Tour Expense Lines`) แล้วแสดง ID 2 ค่า
 4. เอา ID ไปใส่ `NOTION_EXP_SHEETS_DB` และ `NOTION_EXP_LINES_DB` แล้ว redeploy
 
-> ถ้าอยากสร้างฐานข้อมูลเอง: ตัวหัวข้อ (title) ชื่อ `Ref` / `Detail` ตามลำดับ และคอลัมน์ตามนี้
-> Sheets: SheetId, Group, Guide, Car, Pax (text) · From, To (date) · Cash, UpdatedAt, Lines (number) · Remark (text)
-> Lines: SheetId, LineId, Hash (text) · Date (date) · Rate, Advance, Other, Order (number)
+## สิ่งที่สร้างใน Notion (มี 2 ฐานข้อมูล ใต้หน้าที่คุณเลือก — ไม่แตะหน้าอื่นเลย)
+
+**1) Tour Expense Sheets** — 1 แถว = 1 ชีต (1 ทริป/กรุ๊ป)
+
+| คอลัมน์ | เก็บอะไร |
+|---|---|
+| Ref (ชื่อหลัก) | เลขที่ เช่น GP-1234 |
+| Name | ชื่อลูกค้า/กรุ๊ป |
+| Guide, Car, Pax, Remark | ไกด์, รถ/คนขับ, จำนวนคน, หมายเหตุ |
+| From, To | วันเริ่ม–วันจบทัวร์ |
+| Cash | เงินทดรองที่รับมา (มี comma) |
+| SheetId, UpdatedAt, Lines | คอลัมน์ช่วยซิงก์ (ซ่อนได้) |
+
+**2) Tour Expense Lines** — 1 แถว = 1 รายจ่าย
+
+| คอลัมน์ | เก็บอะไร |
+|---|---|
+| Detail (ชื่อหลัก) | รายละเอียด |
+| Date | วันที่ |
+| Rate, Advance, Other | จำนวนเงิน (เลขเต็ม มี comma) |
+| Note | โน้ต/แท็กของ Other เช่น Tips, Drinking water |
+| SheetId, LineId, Order, Hash | คอลัมน์ช่วยซิงก์ (ซ่อนได้) — SheetId บอกว่ารายจ่ายนี้อยู่ชีตไหน |
+
+- ถ้าเคยสร้างฐานข้อมูลจากเวอร์ชันแรก (มีคอลัมน์ `Group`) ไม่ต้องทำใหม่: กด **Save & test** ในแอป ระบบจะเปลี่ยน `Group` เป็น `Name` และเพิ่ม `Note` ให้เอง
+- อยากดูตามแท็กใน Notion: ทำ view ของ Tour Expense Lines แล้ว filter/group ด้วย `Note`
 
 ## วิธีใช้งานโดยย่อ
 - 1 ชีต = 1 ทริป/กรุ๊ป · 1 แถว = 1 รายจ่าย: Date, Detail, แล้วใส่ตัวเลขใน Rate / Advance / Other
 - กด **Enter** ในช่องตัวเลขเพื่อไปแถวถัดไป (แถวสุดท้ายจะเพิ่มแถวใหม่ให้เอง)
-- ปุ่ม Filter: กรองตามคอลัมน์ / ค้นหา Detail / ช่วงวันที่ — ยอดรวมแสดง All และ Filtered, พิมพ์ PDF เฉพาะแถวที่กรอง
+- ตัวเลขเป็นจำนวนเต็ม ไม่มีทศนิยม และขึ้น comma ทุก 3 หลักให้เอง (พิมพ์ 1200 → 1,200)
+- ใส่ตัวเลขใน Other แล้วจะมีช่อง **Note / tag** ขึ้นใต้แถว เลือกแท็กสำเร็จรูป (Tips, Drinking water, Emergency parking ...) หรือพิมพ์เองได้ — จัดการแท็กได้ที่ปุ่ม 🏷 Manage note tags
+- ปุ่ม Filter: กรองตามคอลัมน์ / ค้นหา Detail และ Note / ช่วงวันที่ — ยอดรวมแสดง All และ Filtered, พิมพ์ PDF เฉพาะแถวที่กรอง
 - ☁ ซิงก์อัตโนมัติหลังแก้ไข 5 วินาที, ออฟไลน์ได้ แล้วซิงก์ให้เมื่อออนไลน์
 - แก้ชีตเดียวกันจาก 2 เครื่อง: ระบบเก็บฉบับล่าสุดจาก Notion และเก็บฉบับในเครื่องไว้เป็น “(local copy)” ไม่ให้ข้อมูลหาย
 
