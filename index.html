@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#C2185B">
+<script>(function () { try { var t = localStorage.getItem('tcs:v1:theme'); if (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark'; if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {} })();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23C2185B'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3E฿%3C/text%3E%3C/svg%3E">
+<title>Tour Expense Sheet</title>
+<style>
+    /* Tour Expense Sheet - same look and feel as Hotel Booking Status Report (pink header, Segoe UI) */
+    :root {
+        --brand: #C2185B; --brand-d: #A01249; --brand-t: #C2185B; --tint: #FDEBF3; --dark: #4A1230;
+        --bg: #F6F2F4; --card: #fff; --text: #1f2937; --muted: #6b7280; --faint: #9ca3af;
+        --line: #e5e7eb; --soft: #f3f4f6; --hover: rgba(0,0,0,.04); --focus: rgba(194,24,91,.10);
+        --field: #fff; --fieldline: #d1d5db; --act: #fbeaf1;
+    }
+    @media screen {
+        html[data-theme="dark"] {
+            color-scheme: dark; --brand-t: #F48FB1; --tint: #3a1c2b; --dark: #f5dbe6;
+            --bg: #111418; --card: #1b2027; --text: #e5e7eb; --muted: #9ca3af; --faint: #8b95a1;
+            --line: #2f3640; --soft: #2a3038; --hover: rgba(255,255,255,.06); --focus: rgba(244,143,177,.18);
+            --field: #1f252d; --fieldline: #3a424d; --act: #3a1c2b;
+        }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+        font-family: 'Segoe UI', 'Leelawadee UI', 'Tahoma', 'Thonburi', 'Noto Sans Thai', system-ui, sans-serif;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+        background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+        -webkit-text-size-adjust: 100%;
+    }
+    button, select { font-family: inherit; cursor: pointer; }
+    h1 { margin: 0; }
+    input, textarea, [contenteditable] {
+        border: none; outline: none; background: transparent; width: 100%;
+        font: inherit; color: inherit; padding: 0; margin: 0; transition: background-color .2s;
+    }
+    input[type=date] { color-scheme: light; }
+    html[data-theme="dark"] input[type=date] { color-scheme: dark; }
+    input:hover:not(:focus), [contenteditable]:hover:not(:focus) { background-color: var(--hover); border-radius: 4px; }
+    input:focus, [contenteditable]:focus { background-color: var(--focus); border-radius: 4px; }
+    input::placeholder { color: var(--faint); }
+
+    .app { display: flex; min-height: 100vh; }
+    .sidebar { width: 290px; flex: none; background: var(--card); border-right: 1px solid var(--line); display: flex; flex-direction: column; height: 100vh; height: 100dvh; position: sticky; top: 0; }
+    .sb-head { padding: 14px 14px 10px; border-bottom: 1px solid var(--soft); }
+    .sb-title { font-weight: 700; font-size: 16px; color: var(--brand-t); margin-bottom: 10px; }
+    .btn { border: 1px solid transparent; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 600; transition: background .15s; }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-d); }
+    .btn-ghost { background: var(--field); border-color: var(--fieldline); color: var(--text); }
+    .btn-ghost:hover { background: var(--hover); }
+    .btn-block { width: 100%; }
+    .btn[disabled] { opacity: .55; cursor: default; }
+    .search { margin-top: 8px; border: 1px solid var(--fieldline) !important; border-radius: 6px; padding: 6px 10px !important; background: var(--field) !important; font-size: 13px; }
+    .doc-list { flex: 1; overflow-y: auto; padding: 8px; }
+    .doc-item { border: 1px solid transparent; border-radius: 8px; padding: 9px 10px; cursor: pointer; margin-bottom: 4px; }
+    .doc-item:hover { background: var(--hover); }
+    .doc-item.active { background: var(--act); border-color: var(--brand-t); }
+    .di-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .di-ref { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .di-total { font-weight: 600; color: var(--brand-t); font-size: 12px; white-space: nowrap; }
+    .di-name { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .di-meta { font-size: 11px; color: var(--faint); display: flex; justify-content: space-between; gap: 6px; align-items: center; margin-top: 2px; }
+    .di-actions button { background: none; border: none; color: var(--muted); font-size: 11px; padding: 2px 4px; border-radius: 4px; }
+    .di-actions button:hover { background: var(--soft); }
+    .di-actions .del:hover { background: #fee2e2; color: #b91c1c; }
+    .cloud { font-size: 11px; margin-left: 4px; }
+    .cloud.ok { color: #16a34a; } .cloud.pend { color: #d97706; }
+    .list-empty { text-align: center; color: var(--faint); padding: 24px 8px; font-size: 13px; }
+    .sb-foot { border-top: 1px solid var(--soft); padding: 10px 14px 14px; display: grid; gap: 6px; }
+    .sb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sb-note { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .sb-note.warn { color: #b45309; }
+
+    .main { flex: 1; min-width: 0; padding: 0 16px 32px; }
+    .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 0 6px; background: var(--bg); flex-wrap: wrap; }
+    .topbar .spacer { flex: 1; }
+    .menu-btn { display: none; }
+    .status { font-size: 12px; color: var(--muted); }
+    .status.ok::before { content: "●"; color: #16a34a; margin-right: 5px; }
+    .status.bad { color: #b91c1c; font-weight: 600; }
+    .sync-chip { border: 1px solid var(--fieldline); background: var(--field); color: var(--muted); border-radius: 999px; padding: 3px 11px; font-size: 12px; white-space: nowrap; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
+    .sync-chip.ok { color: #15803d; border-color: #86efac; }
+    .sync-chip.busy { color: var(--brand-t); border-color: var(--brand-t); }
+    .sync-chip.err { color: #b91c1c; border-color: #fca5a5; }
+    .filters { position: sticky; top: 50px; z-index: 19; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 0 0 8px; background: var(--bg); max-width: 210mm; margin: 0 auto; font-size: 12px; color: var(--muted); }
+    .chip { border: 1px solid var(--fieldline); background: var(--field); color: var(--text); border-radius: 999px; padding: 3px 11px; font-size: 12px; }
+    .chip.active { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+    .sort-chip { border-color: var(--brand-t); color: var(--brand-t); font-weight: 600; }
+    .sort-chip:hover { background: var(--tint); }
+    .f-search, .f-date { border: 1px solid var(--fieldline) !important; border-radius: 6px; padding: 3px 8px !important; background: var(--field) !important; font-size: 12px; width: auto; }
+    .f-search { flex: 1 1 9rem; min-width: 7rem; }
+    .f-date { width: 8.6rem; }
+    .f-sep { color: var(--faint); }
+    .banner { max-width: 210mm; margin: 0 auto 10px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+    .banner[hidden] { display: none; }
+    .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 90; background: #1f2937; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: flex; gap: 14px; align-items: center; max-width: 92vw; }
+    .toast[hidden] { display: none; }
+    .toast button { background: none; border: none; color: #fbbf24; font-weight: 700; font-size: 13px; padding: 0; }
+    .backdrop { display: none; }
+
+    /* ---------- expense sheet ---------- */
+    .sheet { max-width: 210mm; margin: 0 auto; background: var(--card); padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,.1), 0 4px 10px -6px rgba(0,0,0,.1); }
+    .doc-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.5rem 0 1rem; }
+    .doc-head .left { flex: 1; min-width: 0; padding-right: 1rem; }
+    .doc-head .right { flex: none; text-align: right; }
+    #company-name-input { font-size: 1.5rem; font-weight: 700; color: var(--brand-t); text-transform: uppercase; margin-bottom: .25rem; line-height: 1.5; }
+    #address { color: var(--muted); line-height: 1.6; font-size: .75rem; white-space: pre-line; }
+    .doc-title { font-size: 1.3rem; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: .04em; margin-bottom: .5rem; }
+    .meta-row { display: flex; justify-content: flex-end; gap: .5rem; font-size: .8rem; color: var(--muted); }
+    .meta-row + .meta-row { margin-top: .25rem; }
+    .meta-row .lbl { font-weight: 600; }
+    .w-32 { width: 8rem; } .text-right { text-align: right; }
+    .divider { border-bottom: 2px solid var(--brand); margin-bottom: 1rem; }
+
+    .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .5rem 1.25rem; margin-bottom: .9rem; }
+    .fld { display: flex; flex-direction: column; min-width: 0; }
+    .fld.wide { grid-column: 1 / -1; }
+    .fld .lbl { font-size: .68rem; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+    .fld input { border-bottom: 1px dashed var(--fieldline); font-weight: 600; padding: .2rem 0; min-height: 1.9rem; }
+    @media (min-width: 641px) { .fld.period { grid-column: span 2; } }
+    .fld.period .range { display: flex; align-items: center; gap: .35rem; }
+    .fld.period input { width: auto; flex: 1; min-width: 0; }
+    .filter-note { display: none; margin-bottom: .5rem; font-size: .8rem; font-weight: 600; color: var(--brand-t); }
+    .filter-note.on { display: block; }
+
+    .cols, .t-row { display: grid; grid-template-columns: 8.4rem 1fr 6.6rem 6.6rem 6.6rem 2rem; align-items: center; }
+    .cols { background: var(--brand); color: #fff; border-radius: 3px; margin-bottom: .25rem; }
+    .cols div { padding: .6rem .6rem; font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+    .cols .r { text-align: right; }
+    .t-row { border-bottom: 1px solid var(--soft); break-inside: avoid; page-break-inside: avoid; }
+    .t-row.hide { display: none !important; }
+    .t-row:nth-child(even) { background: color-mix(in srgb, var(--tint) 35%, transparent); }
+    .cell { display: block; padding: .2rem .45rem; min-width: 0; }
+    .cl { display: none; }
+    .cell input { padding: .35rem .15rem; min-height: 2rem; }
+    .cell input.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .row-del { background: none; border: none; color: #ef4444; font-size: 1.15rem; line-height: 1; padding: 0; width: 28px; height: 28px; border-radius: 4px; opacity: .45; justify-self: center; }
+    .row-del:hover { opacity: 1; background: #fee2e2; }
+    .btn-addrow { display: block; width: 100%; margin: .6rem 0 1rem; padding: .6rem; border: 2px dashed var(--brand-t); border-radius: 8px; background: var(--act); color: var(--brand-t); font-weight: 700; font-size: .9rem; }
+    .btn-addrow:hover { background: var(--tint); }
+
+    table.sum { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+    .sum td, .sum th { padding: .4rem 1rem; text-align: right; border-bottom: 1px solid var(--soft); font-variant-numeric: tabular-nums; }
+    .sum th { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); font-weight: 700; }
+    .sum td:first-child, .sum th:first-child { text-align: left; }
+    .sum tr.grand td { background: var(--brand); color: #fff; font-weight: 700; font-size: 1rem; padding: .9rem 1rem; border-bottom: none; }
+    .sum tr.grand td:first-child { text-transform: uppercase; letter-spacing: .025em; }
+    .sum tr.bal td { font-weight: 700; color: var(--brand-t); }
+    .sum td.fcol, .sum th.fcol { color: var(--brand-t); }
+    .sum tr.grand td.fcol { color: #fff; }
+    .doc-foot { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 10px; color: var(--faint); gap: 1rem; }
+    .help { max-width: 210mm; margin: 16px auto 0; font-size: .75rem; color: var(--brand-t); text-align: center; background: var(--act); padding: 1rem; border-radius: 8px; border: 1px solid var(--tint); line-height: 1.7; }
+
+    .ac-pop { position: absolute; z-index: 70; background: var(--card); border: 1px solid var(--fieldline); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.15); max-height: 260px; overflow-y: auto; padding: 4px; font-size: 13px; color: var(--text); font-weight: 400; }
+    .ac-pop[hidden] { display: none; }
+    .ac-item { padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+    .ac-item:hover, .ac-item.sel { background: var(--tint); }
+    .ac-item.add { color: var(--brand-t); font-weight: 600; }
+    .ac-item.hint { color: var(--faint); cursor: default; }
+
+    .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-back[hidden] { display: none; }
+    .modal { background: var(--card); color: var(--text); border-radius: 12px; width: min(580px, 100%); max-height: 88vh; max-height: 88dvh; overflow-y: auto; display: flex; flex-direction: column; padding: 16px; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 15px; }
+    .modal-head small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+    .m-add { display: flex; gap: 8px; flex-wrap: wrap; }
+    .m-add input, .m-bulk textarea, .m-row input, .set-f input { border: 1px solid var(--fieldline) !important; border-radius: 6px; padding: 7px 10px !important; background: var(--field) !important; font-size: 14px; color: var(--text); }
+    .m-add input { flex: 1; min-width: 8rem; width: auto; }
+    .m-bulk summary, .set-det summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+    .m-bulk textarea { width: 100%; display: block; margin: 6px 0; font-family: inherit; }
+    .m-list { flex: 1; overflow-y: auto; min-height: 120px; border-top: 1px solid var(--soft); padding-top: 6px; }
+    .m-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+    .m-row input { flex: 1; }
+    .m-del { background: none; border: none; color: #ef4444; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 4px; }
+    .m-del:hover { background: #fee2e2; }
+    .set-f { display: flex; flex-direction: column; gap: 3px; }
+    .set-f label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .set-msg { font-size: 12.5px; min-height: 1.2em; }
+    .set-msg.ok { color: #15803d; } .set-msg.err { color: #b91c1c; }
+    .set-det { border-top: 1px solid var(--soft); padding-top: 8px; display: grid; gap: 8px; }
+    .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; background: var(--soft); padding: 6px 8px; border-radius: 6px; user-select: all; }
+
+    @media (max-width: 899px) {
+        .sidebar { position: fixed; left: 0; top: 0; z-index: 50; transform: translateX(-100%); transition: transform .2s; max-width: 88vw; }
+        .sidebar.open { transform: none; box-shadow: 4px 0 20px rgba(0,0,0,.2); }
+        .backdrop.open { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 40; }
+        .menu-btn { display: inline-block; }
+        .main { padding: 0 8px 32px; }
+    }
+    @media (max-width: 640px) {
+        body { font-size: 15px; }
+        .sheet { padding: 1rem; border-radius: 10px; }
+        .doc-head { flex-direction: column; gap: .75rem; padding-top: .75rem; }
+        .doc-head .left, .doc-head .right { width: 100%; text-align: left; padding-right: 0; }
+        .meta-row { justify-content: flex-start; } .meta-row input { text-align: left; }
+        .topbar { gap: 6px; } .topbar .btn { white-space: nowrap; padding: 8px 10px; } .status { display: none; }
+        .filters { position: static; }
+        .cols { display: none; }
+        /* each expense becomes a small card: date / detail / three amounts */
+        .t-row { grid-template-columns: repeat(3, 1fr); gap: .15rem .4rem; padding: .55rem .2rem .65rem; border: 1px solid var(--line); border-radius: 10px; margin-bottom: .55rem; background: var(--card) !important; }
+        .t-row .c-date { grid-column: 1 / 3; grid-row: 1; }
+        .t-row .row-del { grid-column: 3; grid-row: 1; justify-self: end; width: 40px; height: 40px; font-size: 1.4rem; margin-right: .2rem; }
+        .t-row .c-detail { grid-column: 1 / -1; grid-row: 2; }
+        .t-row .c-rate { grid-column: 1; grid-row: 3; } .t-row .c-adv { grid-column: 2; grid-row: 3; } .t-row .c-oth { grid-column: 3; grid-row: 3; }
+        .cl { display: block; font-size: .62rem; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+        .cell { padding: .15rem .25rem; }
+        .cell input { font-size: 16px; min-height: 2.6rem; padding: .4rem .6rem; border: 1px solid var(--fieldline); border-radius: 8px; background: var(--field); }
+        .btn-addrow { padding: .9rem; font-size: 1rem; }
+        .sum td, .sum th { padding: .45rem .5rem; }
+        .sum tr.grand td { padding: .8rem .6rem; }
+        .modal-back { align-items: flex-end; padding: 0; }
+        .modal { border-radius: 14px 14px 0 0; width: 100%; max-height: 92dvh; }
+        .f-date { width: calc(50% - 1rem); flex: 1; }
+        .doc-foot { flex-direction: column; gap: .2rem; }
+        .fld input, .f-search, .f-date, .search { font-size: 16px; }
+    }
+
+    /* ---------- print / Save as PDF ---------- */
+    @media print {
+        .no-print { display: none !important; }
+        body { background: #fff; font-size: 12px; }
+        #company-name-input { font-size: 1.2rem !important; }
+        .doc-title { font-size: 1.15rem; }
+        .app { display: block; } .main { padding: 0; }
+        .sheet { box-shadow: none !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; border-radius: 0; }
+        @page { size: A4 portrait; margin: 10mm; }
+        input::placeholder, [contenteditable]:empty::before { color: transparent !important; }
+        input:hover, [contenteditable]:hover { background: transparent !important; }
+        .fld input { border-bottom-color: transparent; }
+        .fld.blank { display: none; }
+        .cols, .t-row { grid-template-columns: 7rem 1fr 5.6rem 5.6rem 5.6rem; }
+        .row-del { display: none !important; }
+        .t-row.blank { display: none !important; }
+        .t-row, .t-row:nth-child(even) { border: none; border-bottom: 1px solid var(--soft); border-radius: 0; background: transparent !important; padding: 0; margin: 0; }
+        .cell input { border: none !important; background: transparent !important; min-height: 0; padding: .2rem .15rem; }
+        .cl { display: none !important; }
+        input[type=date]::-webkit-calendar-picker-indicator { display: none; }
+        input.empty { color: transparent !important; }
+        .cols { -webkit-print-color-adjust: exact; }
+        .sum tr { break-inside: avoid; }
+    }
+</style>
+</head>
+<body>
+<div class="app">
+
+    <aside class="sidebar no-print" id="sidebar">
+        <div class="sb-head">
+            <div class="sb-title">Tour Expense Sheet</div>
+            <button class="btn btn-primary btn-block" id="btn-new">+ New sheet</button>
+            <input type="search" id="search" class="search" placeholder="Search ref / group / guide / detail">
+        </div>
+        <div class="doc-list" id="doc-list"></div>
+        <div class="sb-foot">
+            <div class="sb-row">
+                <button class="btn btn-ghost" id="btn-sync-side">☁ Sync now</button>
+                <button class="btn btn-ghost" id="btn-settings">⚙ Notion settings</button>
+            </div>
+            <button class="btn btn-ghost btn-block" id="btn-manage">📋 Manage detail list</button>
+            <button class="btn btn-ghost btn-block" id="btn-export-all">Back up all data (.json)</button>
+            <button class="btn btn-ghost btn-block" id="btn-import">Import from backup file</button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden>
+            <div class="sb-note" id="backup-note"></div>
+            <div class="sb-note" id="app-version"></div>
+        </div>
+    </aside>
+    <div class="backdrop no-print" id="backdrop"></div>
+
+    <main class="main">
+        <div class="topbar no-print">
+            <button class="btn btn-ghost menu-btn" id="btn-menu">☰ Sheets</button>
+            <span class="status ok" id="status">Ready</span>
+            <button class="sync-chip" id="sync-chip" title="Sync with Notion">☁ Sync off</button>
+            <span class="spacer"></span>
+            <button class="btn btn-ghost" id="theme-btn">🌙 Dark</button>
+            <button class="btn btn-ghost" id="btn-export-cur">Export</button>
+            <button class="btn btn-primary" id="btn-print">🖨 Save as PDF</button>
+        </div>
+        <div class="filters no-print" id="filters"></div>
+        <div class="banner no-print" id="storage-banner" hidden>
+            ⚠ This browser is blocking local storage. Your data will be lost when you close the page — turn on Notion sync or back it up to a file first.
+        </div>
+
+        <div class="sheet" id="sheet">
+            <div class="doc-head">
+                <div class="left">
+                    <input type="text" id="company-name-input" placeholder="COMPANY NAME">
+                    <div contenteditable="true" id="address"></div>
+                </div>
+                <div class="right">
+                    <h1 class="doc-title">Tour Expense Sheet</h1>
+                    <div class="meta-row"><span class="lbl">Ref:</span><input type="text" class="w-32 text-right" id="ref-input" placeholder="e.g. GP-1234"></div>
+                    <div class="meta-row"><span class="lbl">Date:</span><input type="text" class="w-32 text-right" id="current-date"></div>
+                </div>
+            </div>
+            <div class="divider"></div>
+
+            <div class="info" id="info">
+                <div class="fld wide"><span class="lbl">Customer / Group</span><input type="text" data-h="group" placeholder="Customer / group name" autocomplete="off"></div>
+                <div class="fld"><span class="lbl">Guide</span><input type="text" data-h="guide" placeholder="—" autocomplete="off"></div>
+                <div class="fld"><span class="lbl">Car / Driver</span><input type="text" data-h="car" placeholder="—" autocomplete="off"></div>
+                <div class="fld"><span class="lbl">Pax</span><input type="text" data-h="pax" placeholder="—" autocomplete="off"></div>
+                <div class="fld period"><span class="lbl">Tour period</span><div class="range"><input type="date" data-h="from" aria-label="From"><span>–</span><input type="date" data-h="to" aria-label="To"></div></div>
+                <div class="fld"><span class="lbl">Cash advance received</span><input type="text" inputmode="decimal" data-h="cash" placeholder="—" autocomplete="off"></div>
+                <div class="fld"><span class="lbl">Remark</span><input type="text" data-h="remark" placeholder="—" autocomplete="off"></div>
+            </div>
+            <div class="filter-note" id="filter-note"></div>
+
+            <div class="cols"><div>Date</div><div>Detail (Running)</div><div class="r">Rate</div><div class="r">Advance</div><div class="r">Other</div><div class="no-print"></div></div>
+            <div id="rows"></div>
+            <button class="btn-addrow no-print" id="btn-addrow">+ ADD ROW</button>
+
+            <table class="sum"><tbody id="sum-rows"></tbody></table>
+            <div class="doc-foot"><div id="footer-company"></div><div id="footer-count"></div></div>
+        </div>
+
+        <div class="help no-print">
+            💡 <b>How to use:</b> 1 sheet = 1 tour / group · fill one row per expense: <b>Date</b>, <b>Detail</b> (running order of events), then the amount in <b>Rate</b> (agreed / fixed fees), <b>Advance</b> (paid out of advance money) or <b>Other</b> (extras) · press <b>Enter</b> in an amount box to jump to the next row (a new row is added at the end)
+            <br>The buttons at the top filter the rows by column (Rate / Advance / Other), by text, or by date range — totals show both <b>All</b> and <b>Filtered</b>, and printing only prints the filtered rows · <b>↕ Sort by date</b> puts rows in date order · anything you delete can be restored with “Undo”
+            <br>☁ Data is saved on this device instantly and copied to Notion automatically when sync is on (⚙ Notion settings). You can keep working offline — it syncs next time.
+        </div>
+    </main>
+</div>
+
+<!-- Manage detail list -->
+<div class="modal-back no-print" id="manage-modal" hidden>
+    <div class="modal">
+        <div class="modal-head"><b>Detail list<small>Suggestions that pop up while typing in the Detail column</small></b><button class="btn btn-ghost" id="manage-close">Close</button></div>
+        <div class="m-add">
+            <input type="text" id="manage-new" placeholder="Type a name, press Enter to add" autocomplete="off">
+            <button class="btn btn-primary" id="manage-add">Add</button>
+        </div>
+        <details class="m-bulk">
+            <summary>Add many at once (paste from Excel, one per line)</summary>
+            <textarea id="manage-bulk" rows="5"></textarea>
+            <button class="btn btn-ghost" id="manage-bulk-add">Add all</button>
+        </details>
+        <div class="m-list" id="manage-list"></div>
+        <div class="sb-note">The list is only a helper; it does not change sheets you have already made.</div>
+    </div>
+</div>
+
+<!-- Notion settings -->
+<div class="modal-back no-print" id="set-modal" hidden>
+    <div class="modal">
+        <div class="modal-head"><b>Notion sync<small>Data is stored in your Notion databases through the server</small></b><button class="btn btn-ghost" id="set-close">Close</button></div>
+        <div class="set-f"><label for="set-api">Server address (leave empty if this page is opened from your own server / Cloudflare site)</label><input type="url" id="set-api" placeholder="https://your-site.pages.dev" autocomplete="off"></div>
+        <div class="set-f"><label for="set-key">Passcode</label><input type="password" id="set-key" placeholder="APP_PASSCODE set on the server" autocomplete="off"></div>
+        <div class="m-add">
+            <button class="btn btn-primary" id="set-save">Save &amp; test</button>
+            <button class="btn btn-ghost" id="set-off">Turn sync off</button>
+        </div>
+        <div class="set-msg" id="set-msg"></div>
+        <details class="set-det">
+            <summary>First time only: create the two Notion databases</summary>
+            <div class="sb-note">1) In Notion create an empty page, open ••• → Connections → add your integration. 2) Paste that page’s link here. 3) Copy the two IDs that appear into the server variables <b>NOTION_EXP_SHEETS_DB</b> and <b>NOTION_EXP_LINES_DB</b>, then redeploy.</div>
+            <div class="m-add"><input type="text" id="set-parent" placeholder="Link of the Notion page" autocomplete="off"><button class="btn btn-ghost" id="set-create">Create</button></div>
+            <div id="set-created"></div>
+        </details>
+    </div>
+</div>
+
+<div class="toast no-print" id="toast" hidden><span id="toast-msg"></span><button id="toast-act" hidden></button></div>
+
+<script>
+'use strict';
+
+/* ============ constants ============ */
+const K = {
+    docs: 'tes:v1:docs', cur: 'tes:v1:current', backup: 'tes:v1:lastBackup', presets: 'tes:v1:presets', theme: 'tcs:v1:theme',
+    api: 'tes:v1:api', key: 'tes:v1:key', syncon: 'tes:v1:syncon', dels: 'tes:v1:dels', lastsync: 'tes:v1:lastsync'
+};
+const APP_VERSION = '1.0.0';
+const DEFAULT_COMPANY = 'INDOSIAMCEYLON INTERNATIONAL';
+const DEFAULT_ADDRESS = '94 Ratchaprarop Road, Thanon Phaya Thai, Ratchathewi, Bangkok 10400';
+const DEFAULT_PRESETS = ['Guide fee', 'Car hire', 'Toll fee', 'Parking', 'Fuel', 'Drinking water', 'Tips', 'Entrance fee', 'Lunch', 'Dinner', 'Boat fee'];
+const MAX_LINES = 500, START_ROWS = 6;
+const AMT = ['rate', 'advance', 'other'];
+const AMT_LABEL = { rate: 'Rate', advance: 'Advance', other: 'Other' };
+const HFIELDS = ['group', 'guide', 'car', 'pax', 'from', 'to', 'cash', 'remark'];
+
+let D = null;                 // sheet currently open
+let docs = {};
+let loading = false, storageOk = true, dirty = false, loadedAt = 0, lastSize = 0, sizeWarned = false;
+let saveTimer = null, syncTimer = null;
+let FILTER = { cat: 'all', q: '', from: '', to: '' };
+let PRESETS = [];
+
+const $ = (id) => document.getElementById(id);
+const str = (v) => (v == null ? '' : String(v));
+const isTrue = (x) => !!x;
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function longDate(t) { return (t || new Date()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function shortTime(ts) {
+    const t = new Date(ts || Date.now());
+    return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+function todayISO() { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+const isISO = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+function dm(iso) { return isISO(iso) ? iso.slice(8, 10) + '/' + iso.slice(5, 7) : ''; }
+function cleanAmt(v) {
+    v = str(v).replace(/,/g, '').replace(/[^\d.]/g, '');
+    const i = v.indexOf('.'); if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '');
+    return v.slice(0, 14);
+}
+function fixAmt(v) { v = cleanAmt(v); if (v === '') return ''; const n = parseFloat(v); return Number.isFinite(n) && n !== 0 ? n.toFixed(2) : ''; }
+const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const clean = (v) => str(v).replace(/\s+/g, ' ').trim();
+
+/* ============ storage ============ */
+function readStore() {
+    let raw = null;
+    try { raw = localStorage.getItem(K.docs); } catch (e) { storageOk = false; return {}; }
+    if (!raw) return {};
+    try { const o = JSON.parse(raw); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; }
+    catch (e) { try { localStorage.setItem(K.docs + '.corrupt', raw); } catch (_) {} toast('Stored data could not be read; a copy has been kept'); return {}; }
+}
+function writeStore(obj) {
+    try { const s = JSON.stringify(obj); localStorage.setItem(K.docs, s); lastSize = s.length; storageOk = true; return true; }
+    catch (e) { storageOk = false; return false; }
+}
+function mutate(fn) { const s = readStore(); fn(s); const ok = writeStore(s); docs = ok ? s : Object.assign(docs, s); return ok; }
+function lget(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+function lset(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+
+/* ============ data model ============ */
+function newLine(date) { return { id: newId(), date: date || '', detail: '', rate: '', advance: '', other: '' }; }
+function blankDoc() {
+    const lines = []; for (let i = 0; i < START_ROWS; i++) lines.push(newLine());
+    return {
+        id: newId(), createdAt: Date.now(), updatedAt: Date.now(), syncedAt: 0, company: DEFAULT_COMPANY, address: DEFAULT_ADDRESS,
+        date: longDate(), ref: '', group: '', guide: '', car: '', pax: '', from: '', to: '', cash: '', remark: '', lines
+    };
+}
+const lineBlank = (l) => !l.detail.trim() && !l.rate && !l.advance && !l.other;   // a row with only a date counts as empty (not printed, not synced)
+const lineSum = (l) => num(l.rate) + num(l.advance) + num(l.other);
+function isBlank(d) {
+    if (!d) return false;
+    if (['ref', 'group', 'guide', 'car', 'pax', 'from', 'to', 'cash', 'remark'].some((k) => str(d[k]).trim())) return false;
+    return d.lines.every(lineBlank);
+}
+function totals(d, pass) {
+    const t = { rate: 0, advance: 0, other: 0, sum: 0, count: 0, cRate: 0, cAdvance: 0, cOther: 0 };
+    d.lines.forEach((l) => {
+        if (lineBlank(l) || (pass && !pass(l))) return;
+        t.count++;
+        AMT.forEach((k) => { t[k] += num(l[k]); if (num(l[k]) !== 0) t['c' + k[0].toUpperCase() + k.slice(1)]++; });
+    });
+    t.sum = t.rate + t.advance + t.other;
+    return t;
+}
+function normalizeDoc(x) {
+    if (!x || typeof x !== 'object' || !Array.isArray(x.lines)) return null;
+    const idv = str(x.id);
+    const out = {
+        id: (idv && /^[A-Za-z0-9_-]{4,64}$/.test(idv)) ? idv : newId(),
+        createdAt: Number(x.createdAt) || Date.now(), updatedAt: Number(x.updatedAt) || Date.now(), syncedAt: Number(x.syncedAt) || 0,
+        company: str(x.company), address: str(x.address), date: str(x.date), ref: str(x.ref), lines: []
+    };
+    ['group', 'guide', 'car', 'pax', 'remark'].forEach((k) => { out[k] = str(x[k]); });
+    out.from = isISO(x.from) ? x.from : ''; out.to = isISO(x.to) ? x.to : ''; out.cash = fixAmt(x.cash);
+    x.lines.slice(0, MAX_LINES).forEach((l, i) => {
+        if (!l || typeof l !== 'object') return;
+        const lid = str(l.id);
+        out.lines.push({
+            id: /^[A-Za-z0-9_-]{4,64}$/.test(lid) ? lid : newId() + i, date: isISO(l.date) ? l.date : '', detail: str(l.detail),
+            rate: fixAmt(l.rate), advance: fixAmt(l.advance), other: fixAmt(l.other)
+        });
+    });
+    const seen = new Set(); out.lines.forEach((l) => { if (seen.has(l.id)) l.id = newId(); seen.add(l.id); });
+    if (!out.lines.length) out.lines.push(newLine());
+    return out;
+}
+const isDirtySync = (d) => d.updatedAt > (d.syncedAt || 0);
+
+/* ============ rendering ============ */
+function cell(cls, label, input) { const l = el('label', 'cell ' + cls); l.append(el('span', 'cl', label), input); return l; }
+function fieldInput(type, f, val, ph) {
+    const i = document.createElement('input');
+    i.type = type; i.dataset.f = f; i.value = val || ''; i.placeholder = ph || ''; i.autocomplete = 'off';
+    if (type === 'date') i.classList.toggle('empty', !val);
+    if (type === 'text' && AMT.includes(f)) { i.inputMode = 'decimal'; i.className = 'num'; i.maxLength = 14; }
+    return i;
+}
+function buildRow(l, i) {
+    const r = el('div', 't-row' + (lineBlank(l) ? ' blank' : '')); r.dataset.i = i;
+    const det = fieldInput('text', 'detail', l.detail, 'Detail'); det.dataset.ac = 'detail';
+    const del = el('button', 'row-del no-print', '×'); del.type = 'button'; del.dataset.act = 'del-row'; del.title = 'Delete this row'; del.setAttribute('aria-label', 'Delete row');
+    r.append(
+        cell('c-date', 'Date', fieldInput('date', 'date', l.date)), cell('c-detail', 'Detail', det),
+        cell('c-rate', 'Rate', fieldInput('text', 'rate', l.rate, '0.00')), cell('c-adv', 'Advance', fieldInput('text', 'advance', l.advance, '0.00')),
+        cell('c-oth', 'Other', fieldInput('text', 'other', l.other, '0.00')), del
+    );
+    return r;
+}
+function render() {
+    const box = $('rows'); box.textContent = '';
+    D.lines.forEach((l, i) => box.appendChild(buildRow(l, i)));
+    summary();
+}
+function filterActive() { return FILTER.cat !== 'all' || FILTER.q.trim() || FILTER.from || FILTER.to; }
+function passes(l) {
+    if (lineBlank(l)) return false;
+    if (FILTER.cat !== 'all' && num(l[FILTER.cat]) === 0) return false;
+    if (FILTER.q.trim() && !l.detail.toLowerCase().includes(FILTER.q.trim().toLowerCase())) return false;
+    if (FILTER.from && (!l.date || l.date < FILTER.from)) return false;
+    if (FILTER.to && (!l.date || l.date > FILTER.to)) return false;
+    return true;
+}
+function summary() {
+    const all = totals(D, null), act = filterActive(), fl = act ? totals(D, passes) : null;
+    const body = $('sum-rows'); body.textContent = '';
+    const addTr = (cls, label, a, b) => {
+        const tr = el('tr', cls); tr.appendChild(el('td', null, label)); tr.appendChild(el('td', null, a));
+        if (fl) tr.appendChild(el('td', 'fcol', b == null ? '' : b));
+        body.appendChild(tr);
+    };
+    if (fl) { const tr = el('tr'); tr.append(el('th', null, ''), el('th', null, 'All'), el('th', 'fcol', 'Filtered')); body.appendChild(tr); }
+    AMT.forEach((k) => addTr('', AMT_LABEL[k], fmt(all[k]), fl ? fmt(fl[k]) : null));
+    addTr('grand', 'Total expenses', fmt(all.sum), fl ? fmt(fl.sum) : null);
+    if (str(D.cash).trim()) {
+        addTr('', 'Cash advance received', fmt(num(D.cash)), null);
+        addTr('bal', 'Balance (cash − Advance − Other)', fmt(num(D.cash) - all.advance - all.other), null);
+    }
+    $('footer-count').textContent = all.count + ' expense line' + (all.count === 1 ? '' : 's') + ' · ' + shortTime(D.updatedAt);
+    $('footer-company').textContent = (D.company || '') + ' - Tour Expense Sheet' + (D.ref ? ' ' + D.ref : '');
+    renderFilters(all);
+    applyFilter();
+    markBlankFields();
+}
+function markBlankFields() { document.querySelectorAll('#info .fld').forEach((f) => { const i = f.querySelector('input'); f.classList.toggle('blank', ![...f.querySelectorAll('input')].some((x) => x.value.trim())); }); }
+function renderFilters(all) {
+    const f = $('filters'); f.textContent = '';
+    f.appendChild(el('span', null, 'Filter:'));
+    [['all', 'All', all.count], ['rate', 'Rate', all.cRate], ['advance', 'Advance', all.cAdvance], ['other', 'Other', all.cOther]].forEach(([k, l, n]) => {
+        const b = el('button', 'chip' + (FILTER.cat === k ? ' active' : ''), l + ' ' + n); b.type = 'button';
+        b.addEventListener('click', () => { FILTER.cat = k; summary(); });
+        f.appendChild(b);
+    });
+    const q = document.createElement('input'); q.type = 'search'; q.className = 'f-search'; q.placeholder = 'Search detail'; q.value = FILTER.q; q.autocomplete = 'off';
+    q.addEventListener('input', () => { FILTER.q = q.value; applyFilter(); updateFilteredTotals(); });
+    const d1 = document.createElement('input'); d1.type = 'date'; d1.className = 'f-date'; d1.value = FILTER.from; d1.title = 'From date'; d1.setAttribute('aria-label', 'Filter from date');
+    const d2 = document.createElement('input'); d2.type = 'date'; d2.className = 'f-date'; d2.value = FILTER.to; d2.title = 'To date'; d2.setAttribute('aria-label', 'Filter to date');
+    d1.addEventListener('change', () => { FILTER.from = d1.value; summary(); });
+    d2.addEventListener('change', () => { FILTER.to = d2.value; summary(); });
+    f.append(q, d1, el('span', 'f-sep', '–'), d2);
+    if (filterActive()) { const c = el('button', 'chip', '✕ Clear'); c.type = 'button'; c.addEventListener('click', () => { FILTER = { cat: 'all', q: '', from: '', to: '' }; summary(); }); f.appendChild(c); }
+    const sb = el('button', 'chip sort-chip', '↕ Sort by date'); sb.type = 'button';
+    sb.title = 'Put the rows in date order (rows without a date stay at the end)';
+    sb.addEventListener('click', sortByDate);
+    f.appendChild(sb);
+}
+function updateFilteredTotals() { // keeps the search box focused: only refresh the totals table
+    const all = totals(D, null), fl = filterActive() ? totals(D, passes) : null;
+    const hadCol = !!$('sum-rows').querySelector('th'); if (!!fl !== hadCol) { const keep = document.activeElement; summary(); if (keep && keep.classList && keep.classList.contains('f-search')) { const n = document.querySelector('.f-search'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } return; }
+    if (!fl) return;
+    const rows = [...$('sum-rows').querySelectorAll('tr')].slice(1);
+    const vals = [fl.rate, fl.advance, fl.other, fl.sum];
+    rows.slice(0, 4).forEach((tr, i) => { const c = tr.querySelector('.fcol'); if (c) c.textContent = fmt(vals[i]); });
+}
+function applyFilter() {
+    const act = filterActive();
+    document.querySelectorAll('#rows .t-row').forEach((r) => {
+        const l = D.lines[+r.dataset.i]; r.classList.toggle('hide', !!(act && !(l && passes(l))));
+    });
+    const n = $('filter-note');
+    n.classList.toggle('on', !!act);
+    const parts = [];
+    if (FILTER.cat !== 'all') parts.push(AMT_LABEL[FILTER.cat] + ' only');
+    if (FILTER.q.trim()) parts.push('detail contains “' + FILTER.q.trim() + '”');
+    if (FILTER.from || FILTER.to) parts.push('dates ' + (dm(FILTER.from) || '…') + ' – ' + (dm(FILTER.to) || '…'));
+    n.textContent = act ? 'Filtered: ' + parts.join(' · ') : '';
+}
+
+/* ============ form input ============ */
+function rowCtx(t) { const r = t.closest ? t.closest('.t-row') : null; return { r, i: r ? +r.dataset.i : -1, l: r ? D.lines[+r.dataset.i] : null }; }
+$('sheet').addEventListener('input', (e) => {
+    const t = e.target;
+    if (!D || loading) return;
+    if (t.type === 'date') t.classList.toggle('empty', !t.value);
+    if (t.id === 'company-name-input') { D.company = t.value; fitCompanyName(); }
+    else if (t.id === 'ref-input') { D.ref = t.value; updateFileTitle(); }
+    else if (t.id === 'current-date') D.date = t.value;
+    else if (t.id === 'address') D.address = t.innerText.replace(/\n{3,}/g, '\n\n').trim();
+    else if (t.dataset && t.dataset.h) {
+        const f = t.dataset.h;
+        D[f] = f === 'cash' ? (t.value = cleanAmt(t.value)) : t.value;
+        if (f === 'from' || f === 'to') updateFileTitle();
+    } else if (t.dataset && t.dataset.f) {
+        const x = rowCtx(t); if (!x.l) return;
+        const f = t.dataset.f;
+        if (AMT.includes(f)) t.value = cleanAmt(t.value);
+        x.l[f] = t.value;
+        x.r.classList.toggle('blank', lineBlank(x.l));
+    } else return;
+    summary();
+    scheduleSave();
+});
+$('sheet').addEventListener('change', (e) => { const t = e.target; if (t.dataset && t.dataset.f === 'date' && D) { summary(); } });
+/* tidy text when leaving a field */
+$('sheet').addEventListener('focusout', (e) => {
+    const t = e.target;
+    if (D && !loading && t.dataset && (AMT.includes(t.dataset.f) || t.dataset.h === 'cash') && t.value) {
+        const v = fixAmt(t.value);
+        if (v !== t.value) { t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }
+        return;
+    }
+    if (!D || loading || !t.dataset || !(t.dataset.f === 'detail' || ['group', 'guide', 'car'].includes(t.dataset.h))) return;
+    const v = clean(t.value);
+    if (v === t.value) return;
+    t.value = v; t.dispatchEvent(new Event('input', { bubbles: true }));
+});
+/* Enter = next row (adds a new row at the end) */
+$('sheet').addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (e.key !== 'Enter' || !t.dataset || !t.dataset.f || e.isComposing) return;
+    if (t.dataset.ac && ac.el && !ac.el.hidden && ac.idx >= 0) return;
+    const x = rowCtx(t); if (!x.r) return;
+    e.preventDefault();
+    let next = x.r.nextElementSibling;
+    while (next && next.classList.contains('hide')) next = next.nextElementSibling;
+    if (!next) { if (filterActive()) return; addRow(t.dataset.f); return; }
+    const n = next.querySelector('[data-f="' + t.dataset.f + '"]'); if (n) { n.focus(); if (n.select) n.select(); }
+});
+function focusRow(i, f) { const r = document.querySelector('#rows .t-row[data-i="' + i + '"]'); const n = r && r.querySelector('[data-f="' + f + '"]'); if (n) { n.focus(); } }
+function addRow(focusField) {
+    if (D.lines.length >= MAX_LINES) { toast('Maximum ' + MAX_LINES + ' rows per sheet'); return; }
+    if (filterActive()) { FILTER = { cat: 'all', q: '', from: '', to: '' }; }
+    const last = [...D.lines].reverse().find((l) => l.date);
+    D.lines.push(newLine(last ? last.date : (D.from || '')));
+    render(); scheduleSave();
+    focusRow(D.lines.length - 1, focusField && focusField !== 'date' ? focusField : 'detail');
+}
+function delRow(i) {
+    const l = D.lines.splice(i, 1)[0];
+    if (!D.lines.length) D.lines.push(newLine());
+    render(); scheduleSave();
+    if (!lineBlank(l)) toast('Row deleted', 'Undo', () => {
+        if (D.lines.length === 1 && lineBlank(D.lines[0])) D.lines = [];
+        D.lines.splice(Math.min(i, D.lines.length), 0, l);
+        render(); scheduleSave();
+    });
+}
+function sortByDate() {
+    if (!D) return;
+    const snap = JSON.stringify(D.lines);
+    const idx = new Map(D.lines.map((l, i) => [l, i]));
+    D.lines.sort((a, b) => {
+        if (!a.date && !b.date) return idx.get(a) - idx.get(b);
+        if (!a.date) return 1; if (!b.date) return -1;
+        return a.date < b.date ? -1 : a.date > b.date ? 1 : idx.get(a) - idx.get(b);
+    });
+    D.lines.sort((a, b) => (lineBlank(a) ? 1 : 0) - (lineBlank(b) ? 1 : 0));   // empty placeholder rows go last
+    if (JSON.stringify(D.lines) === snap) { toast('Already in date order'); return; }
+    render(); scheduleSave();
+    toast('Sorted by date', 'Undo', () => { D.lines = JSON.parse(snap); render(); scheduleSave(); });
+}
+$('btn-addrow').addEventListener('click', () => addRow());
+$('sheet').addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!b || !D) return;
+    const x = rowCtx(b);
+    if (b.dataset.act === 'del-row' && x.l) delRow(x.i);
+});
+
+/* ============ auto-save ============ */
+function setMsg(msg, bad) { const e = $('status'); e.textContent = msg; e.className = 'status ' + (bad ? 'bad' : 'ok'); }
+function scheduleSave() {
+    if (loading || !D) return;
+    dirty = true; setMsg('Saving…');
+    clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 350);
+}
+function saveNow() {
+    clearTimeout(saveTimer);
+    if (loading || !D || !dirty) return;
+    let note = '';
+    const stored = readStore()[D.id];
+    if (stored && (stored.updatedAt || 0) > loadedAt) {
+        docs = readStore();
+        D.id = newId(); D.createdAt = Date.now(); D.syncedAt = 0;
+        D.ref = (D.ref ? D.ref + ' ' : '') + '(recovered)';
+        $('ref-input').value = D.ref;
+        lset(K.cur, D.id);
+        note = 'This sheet was changed in another window, so this window\'s data was saved as a new copy';
+        updateFileTitle();
+    }
+    D.updatedAt = Date.now();
+    const doc = D;
+    const ok = mutate((s) => { s[doc.id] = doc; });
+    D = doc; docs[doc.id] = doc;
+    if (ok) { dirty = false; loadedAt = doc.updatedAt; setMsg('Auto-saved ' + new Date().toLocaleTimeString('en-GB')); }
+    else setMsg('Cannot save to this device!', true);
+    if (note) toast(note);
+    else if (ok && lastSize > 3500000 && !sizeWarned) { sizeWarned = true; toast('Browser storage is almost full. Please back up your data and delete old sheets you no longer need'); }
+    $('storage-banner').hidden = ok;
+    renderList(); renderSync();
+    if (ok && navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(() => {}); }
+    if (ok && syncOn()) { clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(true, false), 5000); }
+}
+
+/* ============ sheet management ============ */
+function populate(d) {
+    loading = true;
+    D = d;
+    $('company-name-input').value = d.company || '';
+    $('address').innerText = d.address || '';
+    $('current-date').value = d.date || '';
+    $('ref-input').value = d.ref || '';
+    document.querySelectorAll('#info [data-h]').forEach((i) => { i.value = d[i.dataset.h] || ''; if (i.type === 'date') i.classList.toggle('empty', !i.value); });
+    FILTER = { cat: 'all', q: '', from: '', to: '' };
+    render();
+    fitCompanyName(); updateFileTitle();
+    loading = false; dirty = false; loadedAt = d.updatedAt || 0;
+    lset(K.cur, d.id);
+    renderList(); renderSync();
+}
+function dropIfBlankCurrent(exceptId) {
+    if (D && D.id !== exceptId && isBlank(docs[D.id]) && Object.keys(docs).length > 1) { const id = D.id; mutate((s) => { delete s[id]; }); }
+}
+function openDoc(id) { saveNow(); if (!docs[id]) return; dropIfBlankCurrent(id); populate(docs[id]); toggleSidebar(false); window.scrollTo(0, 0); }
+function newDoc() {
+    saveNow();
+    if (isBlank(docs[D.id])) { toggleSidebar(false); $('ref-input').focus(); return; }
+    const d = blankDoc(); mutate((s) => { s[d.id] = d; }); populate(d); toggleSidebar(false); $('ref-input').focus();
+}
+function duplicateDoc(id) {
+    saveNow();
+    const src = docs[id]; if (!src) return;
+    const copy = JSON.parse(JSON.stringify(src));
+    copy.id = newId(); copy.createdAt = copy.updatedAt = Date.now(); copy.syncedAt = 0;
+    copy.lines.forEach((l) => { l.id = newId() + Math.random().toString(36).slice(2, 5); });
+    copy.ref = (copy.ref ? copy.ref + ' ' : '') + '(copy)'; copy.date = longDate();
+    mutate((s) => { s[copy.id] = copy; }); populate(copy);
+    toast('Copied as a new sheet');
+    if (syncOn()) syncSoon();
+}
+function sortedDocs() { return Object.values(docs).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); }
+function readDels() { try { const a = JSON.parse(lget(K.dels, '[]')); return Array.isArray(a) ? a.map(str) : []; } catch (e) { return []; } }
+function writeDels(a) { lset(K.dels, JSON.stringify(a)); }
+function deleteDoc(id) {
+    saveNow();
+    const d = docs[id]; if (!d) return;
+    if (!confirm('Delete sheet ' + (d.ref || d.group || '(no name)') + ' ?')) return;
+    const backup = JSON.parse(JSON.stringify(d));
+    const wasSynced = (d.syncedAt || 0) > 0;
+    mutate((s) => { delete s[id]; });
+    if (wasSynced) { const a = readDels(); if (!a.includes(id)) { a.push(id); writeDels(a); } }
+    if (D && id === D.id) {
+        const rest = sortedDocs();
+        if (rest.length) populate(rest[0]); else { const nd = blankDoc(); mutate((s) => { s[nd.id] = nd; }); populate(nd); }
+    } else renderList();
+    if (wasSynced && syncOn()) syncSoon();
+    toast('Deleted', 'Undo', () => {
+        writeDels(readDels().filter((x) => x !== backup.id));
+        mutate((s) => { s[backup.id] = backup; }); if (D) docs[D.id] = D; renderList(); toast('Restored');
+    });
+}
+
+/* ============ sidebar list ============ */
+function periodText(d) { return (d.from || d.to) ? (dm(d.from) || '--') + ' - ' + (dm(d.to) || '--') : ''; }
+function renderList() {
+    const box = $('doc-list');
+    const q = ($('search').value || '').trim().toLowerCase();
+    box.textContent = '';
+    const hay = (d) => [d.ref, d.group, d.guide, d.car, d.remark].concat(d.lines.map((l) => l.detail)).join(' ').toLowerCase();
+    const list = sortedDocs().filter((d) => !q || hay(d).includes(q));
+    if (!list.length) box.appendChild(el('div', 'list-empty', q ? 'No results' : 'No sheets yet'));
+    const on = syncOn();
+    list.forEach((d) => {
+        const it = el('div', 'doc-item' + (D && d.id === D.id ? ' active' : ''));
+        it.addEventListener('click', () => { if (!D || d.id !== D.id) openDoc(d.id); else toggleSidebar(false); });
+        const t = totals(d, null);
+        const top = el('div', 'di-top');
+        top.append(el('span', 'di-ref', (d.ref || '').trim() || (d.group || '').trim() || '(no name)'), el('span', 'di-total', t.count ? fmt(t.sum) : ''));
+        const sub = [d.ref && d.group ? d.group : '', periodText(d)].filter(Boolean).join(' · ');
+        const nm = el('div', 'di-name', sub || 'Edited ' + shortTime(d.updatedAt));
+        const meta = el('div', 'di-meta');
+        const left = el('span', null, t.count + ' line' + (t.count === 1 ? '' : 's'));
+        if (on && !isBlank(d)) { const c = el('span', 'cloud ' + (isDirtySync(d) ? 'pend' : 'ok'), isDirtySync(d) ? '● not synced' : '☁ synced'); left.appendChild(c); }
+        meta.appendChild(left);
+        const act = el('span', 'di-actions');
+        const dup = el('button', null, 'Copy'); dup.addEventListener('click', (e) => { e.stopPropagation(); duplicateDoc(d.id); });
+        const del = el('button', 'del', 'Delete'); del.addEventListener('click', (e) => { e.stopPropagation(); deleteDoc(d.id); });
+        act.append(dup, del); meta.appendChild(act);
+        it.append(top, nm, meta); box.appendChild(it);
+    });
+    renderBackupNote();
+}
+function toggleSidebar(open) { $('sidebar').classList.toggle('open', open); $('backdrop').classList.toggle('open', open); }
+
+/* ============ backup / import ============ */
+function renderBackupNote() {
+    const e = $('backup-note'); let last = parseInt(lget(K.backup, '0'), 10) || 0;
+    const n = Object.keys(docs).length;
+    if (syncOn()) { e.textContent = n + ' sheet' + (n === 1 ? '' : 's') + ' on this device · copied to Notion'; e.className = 'sb-note'; return; }
+    if (!last) { e.textContent = 'Never backed up (' + n + ' sheet' + (n === 1 ? '' : 's') + ' on this device)'; e.className = 'sb-note warn'; }
+    else { const days = Math.floor((Date.now() - last) / 86400000); e.textContent = 'Last backup ' + shortTime(last) + ' · ' + n + ' sheet' + (n === 1 ? '' : 's') + ' on this device'; e.className = 'sb-note' + (days >= 7 ? ' warn' : ''); }
+}
+function download(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+const stamp = () => new Date().toISOString().slice(0, 10);
+const safeName = (s) => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
+function exportAll() {
+    saveNow();
+    const all = sortedDocs();
+    if (!all.length) { toast('No sheets to back up'); return; }
+    download('tour-expense-backup-' + stamp() + '.json', JSON.stringify({ app: 'tour-expense-sheet', version: 1, exportedAt: new Date().toISOString(), docs: all, presets: PRESETS }, null, 1));
+    lset(K.backup, String(Date.now()));
+    renderBackupNote(); toast('Backed up ' + all.length + ' sheet' + (all.length === 1 ? '' : 's'));
+}
+function exportCurrent() {
+    saveNow();
+    if (!D) return;
+    download('TourExpense_' + (safeName(D.ref || D.group) || 'sheet') + '.json', JSON.stringify({ app: 'tour-expense-sheet', version: 1, exportedAt: new Date().toISOString(), docs: [D] }, null, 1));
+}
+function importFile(input) {
+    const f = input.files && input.files[0]; input.value = '';
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+        let data;
+        try { data = JSON.parse(rd.result); } catch (e) { toast('This is not a valid backup file'); return; }
+        if (data && data.app && data.app !== 'tour-expense-sheet') { toast('This backup belongs to a different app and cannot be imported here'); return; }
+        const list = (Array.isArray(data) ? data : (data && data.docs)) || [];
+        const incoming = (Array.isArray(list) ? list : []).map(normalizeDoc).filter(isTrue);
+        if (!incoming.length) { toast('No sheets found in this file'); return; }
+        saveNow();
+        if (data && Array.isArray(data.presets)) data.presets.forEach((p) => addPreset(p, true));
+        let added = 0, updated = 0, skipped = 0;
+        const ok = mutate((s) => {
+            incoming.forEach((d) => {
+                const ex = s[d.id];
+                if (!ex) { s[d.id] = d; added++; } else if ((d.updatedAt || 0) > (ex.updatedAt || 0)) { s[d.id] = d; updated++; } else skipped++;
+            });
+        });
+        if (!ok) { toast('Cannot save to this device'); return; }
+        if (D && docs[D.id]) populate(docs[D.id]); else renderList();
+        toast('Imported: ' + added + ' new · ' + updated + ' updated' + (skipped ? ' · ' + skipped + ' skipped (newer on this device)' : ''));
+        if (syncOn()) syncSoon();
+    };
+    rd.onerror = () => toast('Could not read the file');
+    rd.readAsText(f);
+}
+
+/* ============ toast ============ */
+let toastTimer = null;
+function toast(msg, actLabel, actFn) {
+    $('toast-msg').textContent = msg;
+    const b = $('toast-act');
+    if (actLabel) { b.hidden = false; b.textContent = actLabel; b.onclick = () => { $('toast').hidden = true; actFn(); }; }
+    else { b.hidden = true; b.onclick = null; }
+    $('toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('toast').hidden = true; }, actLabel ? 8000 : 3500);
+}
+
+/* ============ company name / PDF file name ============ */
+const companyInput = $('company-name-input');
+function fitCompanyName() {
+    companyInput.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(companyInput).fontSize) || 24;
+    let guard = 60;
+    while (companyInput.scrollWidth > companyInput.clientWidth && size > 10 && guard-- > 0) { size -= 0.5; companyInput.style.fontSize = size + 'px'; }
+}
+function updateFileTitle() {
+    const c = (s) => s.replace(/[\\/:*?"<>|]/g, '').trim();
+    const ref = c($('ref-input').value).replace(/\s+/g, '_');
+    const mm = D && isISO(D.from) ? D.from.slice(5, 7) : '';
+    document.title = ['ExpenseSheet', ref, mm].filter(Boolean).join('_');
+}
+function printDoc() { saveNow(); updateFileTitle(); window.print(); }
+
+/* ============ detail suggestions list ============ */
+function readPresets() {
+    const raw = lget(K.presets, null);
+    if (raw == null) return DEFAULT_PRESETS.slice();
+    try { const a = JSON.parse(raw); return Array.isArray(a) ? a.map((x) => clean(x)).filter(Boolean) : DEFAULT_PRESETS.slice(); } catch (e) { return DEFAULT_PRESETS.slice(); }
+}
+function writePresets() { lset(K.presets, JSON.stringify(PRESETS)); }
+function addPreset(name, quiet) {
+    name = clean(name); if (!name) return false;
+    if (PRESETS.some((p) => p.toLowerCase() === name.toLowerCase())) return false;
+    PRESETS.push(name); if (!quiet) writePresets(); else writePresets();
+    return true;
+}
+const sortTh = (arr) => arr.slice().sort((a, b) => a.localeCompare(b, 'th'));
+function openManage() { PRESETS = readPresets(); renderManage(); $('manage-modal').hidden = false; toggleSidebar(false); setTimeout(() => $('manage-new').focus(), 50); }
+function closeManage() { $('manage-modal').hidden = true; }
+function renderManage() {
+    const box = $('manage-list'); box.textContent = '';
+    if (!PRESETS.length) box.appendChild(el('div', 'list-empty', 'Nothing in this list yet'));
+    sortTh(PRESETS).forEach((name) => {
+        const row = el('div', 'm-row');
+        const i = document.createElement('input'); i.type = 'text'; i.value = name; i.autocomplete = 'off';
+        i.addEventListener('change', () => {
+            const nn = clean(i.value);
+            if (!nn) { i.value = name; return; }
+            if (nn.toLowerCase() !== name.toLowerCase() && PRESETS.some((x) => x.toLowerCase() === nn.toLowerCase())) { toast('That name already exists'); i.value = name; return; }
+            PRESETS = PRESETS.map((x) => (x === name ? nn : x)); writePresets(); renderManage();
+        });
+        const del = el('button', 'm-del', '×'); del.title = 'Remove from list'; del.type = 'button';
+        del.addEventListener('click', () => {
+            PRESETS = PRESETS.filter((x) => x !== name); writePresets(); renderManage();
+            toast('Removed “' + name + '”', 'Undo', () => { addPreset(name); renderManage(); });
+        });
+        row.append(i, del); box.appendChild(row);
+    });
+}
+function manageAddOne() {
+    const i = $('manage-new'), name = i.value.trim();
+    if (!name) return;
+    const added = addPreset(name);
+    i.value = ''; renderManage();
+    toast(added ? 'Added “' + clean(name) + '”' : 'That name already exists');
+    i.focus();
+}
+function manageAddBulk() {
+    const lines = $('manage-bulk').value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+    let n = 0; lines.forEach((l) => { if (addPreset(l)) n++; });
+    $('manage-bulk').value = ''; renderManage();
+    toast('Added ' + n + ' item' + (n === 1 ? '' : 's') + (lines.length - n ? ' (' + (lines.length - n) + ' duplicate)' : ''));
+}
+$('btn-manage').addEventListener('click', openManage);
+$('manage-close').addEventListener('click', closeManage);
+$('manage-modal').addEventListener('click', (e) => { if (e.target === $('manage-modal')) closeManage(); });
+$('manage-add').addEventListener('click', manageAddOne);
+$('manage-new').addEventListener('keydown', (e) => { if (e.key === 'Enter') manageAddOne(); });
+$('manage-bulk-add').addEventListener('click', manageAddBulk);
+
+/* ============ autocomplete (Detail column) ============ */
+const ac = { el: null, input: null, items: [], idx: -1 };
+function acEnsure() {
+    if (ac.el) return;
+    ac.el = el('div', 'ac-pop no-print'); ac.el.hidden = true;
+    ac.el.addEventListener('mousedown', (e) => { e.preventDefault(); const li = e.target.closest('[data-i]'); if (li) acPick(+li.dataset.i); });
+    ac.el.addEventListener('touchstart', (e) => { const li = e.target.closest('[data-i]'); if (li) { e.preventDefault(); acPick(+li.dataset.i); } }, { passive: false });
+    document.body.appendChild(ac.el);
+}
+function acOptions(input) {
+    const raw = input.value.trim(), q = raw.toLowerCase();
+    const exact = PRESETS.some((n) => n.toLowerCase() === q);
+    const list = (exact || !q) ? PRESETS : PRESETS.filter((n) => n.toLowerCase().includes(q));
+    const items = sortTh(list).slice(0, 40).map((n) => ({ label: n, val: n }));
+    if (q && !exact) items.push({ label: '+ Add “' + raw + '” to the list', val: raw, add: true });
+    if (!items.length) items.push({ label: 'List is empty — type a detail, then choose “+ Add”', hint: true });
+    return items;
+}
+function acShow(input) {
+    acEnsure();
+    const items = acOptions(input);
+    ac.input = input; ac.items = items; ac.idx = -1; ac.el.textContent = '';
+    items.forEach((it, i) => { const d = el('div', 'ac-item' + (it.add ? ' add' : '') + (it.hint ? ' hint' : ''), it.label); d.dataset.i = i; ac.el.appendChild(d); });
+    const r = input.getBoundingClientRect(), w = Math.max(r.width, 240);
+    ac.el.style.minWidth = w + 'px';
+    ac.el.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - w - 12)) + 'px';
+    ac.el.style.top = (r.bottom + window.scrollY + 2) + 'px';
+    ac.el.hidden = false;
+}
+function acHide() { if (ac.el) ac.el.hidden = true; ac.input = null; ac.idx = -1; }
+function acMark() { [...ac.el.children].forEach((c, i) => { c.classList.toggle('sel', i === ac.idx); if (i === ac.idx && c.scrollIntoView) c.scrollIntoView({ block: 'nearest' }); }); }
+function acPick(i) {
+    const it = ac.items[i], input = ac.input;
+    if (!it || it.hint || !input) return;
+    input.value = it.val;
+    if (it.add) { addPreset(it.val); toast('Added “' + it.val + '” to the list'); }
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    acHide();
+    const row = input.closest('.t-row'); const next = row && row.querySelector('[data-f="rate"]'); if (next) next.focus();
+}
+const isAc = (t) => t && t.matches && t.matches('input[data-ac]');
+document.addEventListener('focusin', (e) => { if (isAc(e.target) && $('sheet').contains(e.target)) acShow(e.target); else acHide(); });
+document.addEventListener('focusout', (e) => { if (isAc(e.target)) setTimeout(() => { if (ac.input === e.target) acHide(); }, 120); });
+document.addEventListener('input', (e) => { if (isAc(e.target)) acShow(e.target); });
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        if (!$('manage-modal').hidden) { closeManage(); return; }
+        if (!$('set-modal').hidden) { $('set-modal').hidden = true; return; }
+    }
+    const t = e.target;
+    if (!isAc(t)) return;
+    if (e.key === 'ArrowDown' && (!ac.el || ac.el.hidden)) { acShow(t); e.preventDefault(); return; }
+    if (!ac.el || ac.el.hidden || ac.input !== t) return;
+    if (e.key === 'ArrowDown') { ac.idx = Math.min(ac.idx + 1, ac.items.length - 1); acMark(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { ac.idx = Math.max(ac.idx - 1, 0); acMark(); e.preventDefault(); }
+    else if (e.key === 'Enter' && ac.idx >= 0) { e.preventDefault(); acPick(ac.idx); }
+    else if (e.key === 'Escape') acHide();
+});
+window.addEventListener('resize', acHide);
+
+/* ============ Notion sync (through the server /api) ============ */
+const SYNC = { busy: false, state: 'off', msg: '' };
+const syncOn = () => lget(K.syncon, '') === '1';
+const apiBase = () => lget(K.api, '').trim().replace(/\/+$/, '');
+const apiKey = () => lget(K.key, '');
+
+async function api(method, path, body) {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 60000);
+    let res;
+    try {
+        res = await fetch(apiBase() + '/api' + path, { method, headers: { 'Content-Type': 'application/json', 'x-app-key': apiKey() }, body: body ? JSON.stringify(body) : undefined, signal: ctl.signal });
+    } catch (e) { throw new Error(e.name === 'AbortError' ? 'The server took too long to answer' : 'Cannot reach the server'); }
+    finally { clearTimeout(to); }
+    let data = null; try { data = await res.json(); } catch (e) { /* not JSON */ }
+    if (!res.ok) {
+        let m = (data && data.error) || ('Server error ' + res.status);
+        if (res.status === 404 && !data) m = 'No API found at this address — open ⚙ Notion settings and enter the server address';
+        const err = new Error(m); err.status = res.status; throw err;
+    }
+    return data || {};
+}
+function setSync(state, msg) { SYNC.state = state; SYNC.msg = msg || ''; renderSync(); }
+function renderSync() {
+    const c = $('sync-chip'); if (!c) return;
+    let st = SYNC.state, text;
+    if (!syncOn()) { st = 'off'; text = '☁ Sync off'; }
+    else if (st === 'busy') text = '☁ Syncing…';
+    else if (st === 'err') text = '☁ ⚠ ' + (SYNC.msg || 'Sync problem');
+    else {
+        const n = Object.values(docs).filter((d) => !isBlank(d) && isDirtySync((D && d.id === D.id) ? D : d)).length + readDels().length;
+        const last = parseInt(lget(K.lastsync, '0'), 10) || 0;
+        if (n) { st = 'pend'; text = '☁ ' + n + ' to sync'; } else { st = 'ok'; text = last ? '☁ Synced ' + new Date(last).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '☁ Ready'; }
+    }
+    c.className = 'sync-chip ' + (st === 'pend' ? '' : st); c.textContent = text; c.title = SYNC.msg || 'Click to sync with Notion now';
+}
+function curOf(id) { return (D && D.id === id) ? D : docs[id]; }
+function setSynced(id, stampv) {
+    const cur = D;
+    mutate((s) => { if (s[id]) s[id].syncedAt = stampv; });
+    if (cur) docs[cur.id] = cur;
+    const d = curOf(id); if (d) d.syncedAt = stampv;
+}
+async function pushDoc(d) {
+    const stampv = d.updatedAt;
+    const payload = {
+        ref: d.ref, group: d.group, guide: d.guide, car: d.car, pax: d.pax, from: d.from, to: d.to, cash: d.cash, remark: d.remark, updatedAt: stampv,
+        lines: d.lines.filter((l) => !lineBlank(l)).map((l) => ({ id: l.id, date: l.date, detail: l.detail, rate: l.rate, advance: l.advance, other: l.other }))
+    };
+    for (let i = 0; i < 40; i++) {
+        const r = await api('PUT', '/sheets/' + encodeURIComponent(d.id), payload);
+        if (r.complete) { setSynced(d.id, stampv); return; }
+    }
+    throw new Error('Sheet is too large to sync in one go — try again');
+}
+async function pushDirty() {
+    const ids = Object.keys(docs).filter((id) => { const d = curOf(id); return d && !isBlank(d) && isDirtySync(d); });
+    for (const id of ids) { const d = curOf(id); if (d) { await pushDoc(d); renderList(); } }
+}
+async function flushDeletes() {
+    for (const id of readDels()) {
+        for (let i = 0; i < 40; i++) { const r = await api('DELETE', '/sheets/' + encodeURIComponent(id)); if (r.complete) break; }
+        writeDels(readDels().filter((x) => x !== id));
+    }
+}
+async function pullAll() {
+    const list = (await api('GET', '/sheets')).sheets || [];
+    const dels = readDels();
+    let openReplaced = false, replacedFromRemote = 0, copies = 0;
+    for (const r of list) {
+        if (!r.id || dels.includes(r.id)) continue;
+        const local = curOf(r.id);
+        if (local && r.updatedAt <= (local.syncedAt || 0)) continue;
+        if (local && r.updatedAt === local.updatedAt) { setSynced(r.id, r.updatedAt); continue; }
+        const full = await api('GET', '/sheets/' + encodeURIComponent(r.id));
+        const remote = normalizeDoc({
+            id: r.id, createdAt: local ? local.createdAt : Date.now(), updatedAt: full.updatedAt, syncedAt: full.updatedAt,
+            company: local ? local.company : DEFAULT_COMPANY, address: local ? local.address : DEFAULT_ADDRESS, date: local ? local.date : longDate(),
+            ref: full.ref, group: full.group, guide: full.guide, car: full.car, pax: full.pax, from: full.from, to: full.to, cash: full.cash, remark: full.remark,
+            lines: full.lines
+        });
+        if (!remote) continue;
+        let copy = null;
+        if (local && isDirtySync(local) && !isBlank(local)) {   // changed here AND elsewhere: keep this device's version as a copy
+            copy = JSON.parse(JSON.stringify(local)); copy.id = newId(); copy.ref = (copy.ref ? copy.ref + ' ' : '') + '(local copy)'; copy.syncedAt = 0; copy.updatedAt = Date.now();
+            copy.lines.forEach((l) => { l.id = newId() + Math.random().toString(36).slice(2, 5); }); copies++;
+        }
+        mutate((s) => { s[remote.id] = remote; if (copy) s[copy.id] = copy; });
+        if (D && D.id === r.id) openReplaced = true; else replacedFromRemote++;
+    }
+    if (openReplaced) { const id = D.id; populate(docs[id]); toast('Updated with changes from Notion' + (copies ? ' · your own changes were kept as a copy' : '')); }
+    else if (D) docs[D.id] = D;
+    else renderList();
+    if (!openReplaced && copies) toast(copies + ' sheet' + (copies === 1 ? ' was' : 's were') + ' changed on two devices — your version was kept as “(local copy)”');
+    renderList();
+}
+async function syncNow(silent, pushOnly) {
+    if (!syncOn() || SYNC.busy) return;
+    if (!navigator.onLine) { setSync('err', 'Offline — will sync later'); return; }
+    SYNC.busy = true; setSync('busy');
+    try {
+        saveNow();
+        await flushDeletes();
+        if (!pushOnly) await pullAll();
+        await pushDirty();
+        lset(K.lastsync, String(Date.now()));
+        SYNC.busy = false; setSync('ok');
+        if (!silent) toast('Synced with Notion');
+    } catch (e) {
+        SYNC.busy = false;
+        setSync('err', e.message);
+        if (!silent) toast('Sync failed: ' + e.message);
+    } finally { SYNC.busy = false; renderList(); renderSync(); }
+}
+function syncSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(true, false), 1500); }
+function manualSync() {
+    if (!syncOn()) { openSettings(); return; }
+    toggleSidebar(false); syncNow(false, false);
+}
+
+/* ---- settings dialog ---- */
+function openSettings() {
+    $('set-api').value = lget(K.api, ''); $('set-key').value = lget(K.key, ''); $('set-msg').textContent = ''; $('set-msg').className = 'set-msg';
+    $('set-modal').hidden = false; toggleSidebar(false);
+}
+function setMsgBox(text, cls) { const m = $('set-msg'); m.textContent = text; m.className = 'set-msg ' + (cls || ''); }
+async function saveSettings() {
+    lset(K.api, $('set-api').value.trim()); lset(K.key, $('set-key').value);
+    setMsgBox('Testing…');
+    try {
+        const h = await api('GET', '/health');
+        if (!h || h.ok !== true) throw new Error('This address does not look like the Tour Expense server');
+        await api('GET', '/ping');
+        lset(K.syncon, '1');
+        setMsgBox('Connected to Notion ✔ — syncing…', 'ok');
+        renderSync(); renderList();
+        await syncNow(false, false);
+        setMsgBox('Connected to Notion ✔ Sync is on.', 'ok');
+    } catch (e) {
+        setMsgBox(e.status === 401 ? 'Wrong passcode' : e.message, 'err');
+    }
+}
+$('set-save').addEventListener('click', saveSettings);
+$('set-off').addEventListener('click', () => { lset(K.syncon, '0'); setSync('off'); renderList(); renderBackupNote(); setMsgBox('Sync is off. Your data stays on this device.', ''); });
+$('set-close').addEventListener('click', () => { $('set-modal').hidden = true; });
+$('set-modal').addEventListener('click', (e) => { if (e.target === $('set-modal')) $('set-modal').hidden = true; });
+$('set-create').addEventListener('click', async () => {
+    const box = $('set-created'); box.textContent = '';
+    lset(K.api, $('set-api').value.trim()); lset(K.key, $('set-key').value);
+    try {
+        const r = await api('POST', '/setup', { parentPageId: $('set-parent').value });
+        box.append(el('div', 'sb-note', 'Done ✔ Put these two values in the server variables, then redeploy:'),
+            el('div', 'mono', 'NOTION_EXP_SHEETS_DB=' + r.NOTION_EXP_SHEETS_DB), el('div', 'mono', 'NOTION_EXP_LINES_DB=' + r.NOTION_EXP_LINES_DB));
+    } catch (e) { box.appendChild(el('div', 'set-msg err', e.message)); }
+});
+$('btn-settings').addEventListener('click', openSettings);
+$('btn-sync-side').addEventListener('click', manualSync);
+$('sync-chip').addEventListener('click', manualSync);
+
+/* ============ theme + event wiring ============ */
+function currentTheme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+function applyTheme(t) {
+    if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#171b21' : '#C2185B';
+    $('theme-btn').textContent = t === 'dark' ? '☀ Light' : '🌙 Dark';
+}
+function toggleTheme() { const t = currentTheme() === 'dark' ? 'light' : 'dark'; applyTheme(t); lset(K.theme, t); }
+$('theme-btn').addEventListener('click', toggleTheme);
+$('btn-new').addEventListener('click', newDoc);
+$('search').addEventListener('input', renderList);
+$('btn-export-all').addEventListener('click', exportAll);
+$('btn-export-cur').addEventListener('click', exportCurrent);
+$('btn-import').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', (e) => importFile(e.target));
+$('btn-print').addEventListener('click', printDoc);
+$('btn-menu').addEventListener('click', () => toggleSidebar(true));
+$('backdrop').addEventListener('click', () => toggleSidebar(false));
+window.addEventListener('error', (e) => { toast('Error: ' + (e.message || 'unknown') + ' (saved data is safe — try refreshing the page)'); });
+window.addEventListener('unhandledrejection', () => { toast('Something went wrong; saved data is safe'); });
+window.addEventListener('beforeprint', () => { updateFileTitle(); fitCompanyName(); });
+window.addEventListener('resize', fitCompanyName);
+window.addEventListener('load', fitCompanyName);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCompanyName);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveNow();
+    else if (syncOn()) { const last = parseInt(lget(K.lastsync, '0'), 10) || 0; if (Date.now() - last > 60000) syncNow(true, false); }
+});
+window.addEventListener('pagehide', saveNow);
+window.addEventListener('online', () => { if (syncOn()) syncNow(true, false); });
+window.addEventListener('offline', () => renderSync());
+window.addEventListener('storage', (e) => {
+    if (e.key === K.docs) {
+        docs = readStore();
+        const cur = D && docs[D.id];
+        if (cur && !dirty && (cur.updatedAt || 0) > loadedAt) { populate(cur); toast('Updated with changes made in another window'); } else renderList();
+    }
+    if (e.key === K.presets) PRESETS = readPresets();
+});
+document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveNow(); toast('Saved'); } });
+if (window.matchMedia) {
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', (e) => { if (!lget(K.theme, '')) applyTheme(e.matches ? 'dark' : 'light'); });
+}
+
+/* ============ init ============ */
+(function init() {
+    applyTheme(currentTheme());
+    docs = readStore();
+    Object.keys(docs).forEach((id) => { const n = normalizeDoc(docs[id]); if (n) { n.id = id; docs[id] = n; } else delete docs[id]; });
+    PRESETS = readPresets();
+    $('app-version').textContent = 'Tour Expense Sheet v' + APP_VERSION;
+    $('storage-banner').hidden = storageOk;
+    const id = lget(K.cur, null);
+    if (id && docs[id]) populate(docs[id]);
+    else if (Object.keys(docs).length) populate(sortedDocs()[0]);
+    else { const d = blankDoc(); mutate((s) => { s[d.id] = d; }); populate(d); }
+    setMsg(storageOk ? 'Ready · auto-save on' : 'Cannot save to this device!', !storageOk);
+    renderSync();
+    if (syncOn()) setTimeout(() => syncNow(true, false), 800);
+})();
+</script>
+</body>
+</html>
