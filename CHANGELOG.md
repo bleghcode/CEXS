@@ -3,6 +3,12 @@
 All notable changes to **Tour Expense Sheet** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-11-30
+
+### Changed
+- Sheet titles in the sidebar list now read `EXS : REF_MM_YY`, for example `EXS : 0914_11_26`. `MM` is the month of the tour start date and `YY` is the two-digit year of the header Date under Ref. Empty parts are left out, and the Name field is used when Ref is empty.
+- The "How to use" help panel is now written in Thai.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added

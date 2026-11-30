@@ -239,7 +239,7 @@ export async function handle(req, env) {
     const method = req.method.toUpperCase();
     const path = '/' + String(req.path || '').replace(/^\/?api\/?/, '').replace(/^\/+|\/+$/g, '');
     const parts = path.split('/').filter(Boolean);
-    if (parts[0] === 'health') return ok({ ok: true, needsPasscode: !!env.APP_PASSCODE, version: '1.1.0' });
+    if (parts[0] === 'health') return ok({ ok: true, needsPasscode: !!env.APP_PASSCODE, version: '1.1.2' });
     if (env.APP_PASSCODE && !sameSecret(req.key, env.APP_PASSCODE)) return fail(401, 'Wrong or missing passcode');
     if (!env.NOTION_EXP_KEY) return fail(500, 'Server is missing NOTION_EXP_KEY');
     try {

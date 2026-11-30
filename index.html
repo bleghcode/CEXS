@@ -389,7 +389,7 @@ const K = {
     docs: 'tes:v1:docs', cur: 'tes:v1:current', backup: 'tes:v1:lastBackup', presets: 'tes:v1:presets', tags: 'tes:v1:tags', theme: 'tcs:v1:theme',
     api: 'tes:v1:api', key: 'tes:v1:key', syncon: 'tes:v1:syncon', dels: 'tes:v1:dels', lastsync: 'tes:v1:lastsync'
 };
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.2';
 const DEFAULT_COMPANY = 'INDOSIAMCEYLON INTERNATIONAL';
 const DEFAULT_ADDRESS = '94 Ratchaprarop Road, Thanon Phaya Thai, Ratchathewi, Bangkok 10400';
 const DEFAULT_PRESETS = ['Guide fee', 'Car hire', 'Toll fee', 'Parking', 'Fuel', 'Drinking water', 'Tips', 'Entrance fee', 'Lunch', 'Dinner', 'Boat fee'];
@@ -799,6 +799,13 @@ function deleteDoc(id) {
 
 /* ============ sidebar list ============ */
 function periodText(d) { return (d.from || d.to) ? (dm(d.from) || '--') + ' - ' + (dm(d.to) || '--') : ''; }
+function listTitle(d) {   // sidebar title: EXS : REF_MM_YY  (MM = tour start month, YY = year of the header Date)
+    const hd = str(d.date), m4 = hd.match(/(?:19|20)(\d{2})/), m2 = hd.match(/\b(\d{2})\s*$/);
+    const yy = m4 ? m4[1] : (m2 ? m2[1] : '');
+    const mm = isISO(d.from) ? d.from.slice(5, 7) : '';
+    const base = (d.ref || '').trim() || (d.group || '').trim() || '(no name)';
+    return 'EXS : ' + [base, mm, yy].filter(Boolean).join('_');
+}
 function renderList() {
     const box = $('doc-list');
     const q = ($('search').value || '').trim().toLowerCase();
@@ -812,7 +819,7 @@ function renderList() {
         it.addEventListener('click', () => { if (!D || d.id !== D.id) openDoc(d.id); else toggleSidebar(false); });
         const t = totals(d, null);
         const top = el('div', 'di-top');
-        top.append(el('span', 'di-ref', (d.ref || '').trim() || (d.group || '').trim() || '(no name)'), el('span', 'di-total', t.count ? fmt(t.sum) : ''));
+        top.append(el('span', 'di-ref', listTitle(d)), el('span', 'di-total', t.count ? fmt(t.sum) : ''));
         const sub = [d.ref && d.group ? d.group : '', periodText(d)].filter(Boolean).join(' · ');
         const nm = el('div', 'di-name', sub || 'Edited ' + shortTime(d.updatedAt));
         const meta = el('div', 'di-meta');
