@@ -88,11 +88,15 @@ function readSheet(page) {
         updatedAt: numR(p.UpdatedAt) || 0, lineCount: numR(p.Lines) || 0
     };
 }
-function lineHash(l, order) { return hash([l.date, l.detail, l.rate, l.advance, l.other, l.note, order].join('\u0001')); }
+function lineHash(l, order) { // the Draw part is appended only when used, so rows saved before 1.2.0 keep the same Hash and are not rewritten
+    const parts = [l.date, l.detail, l.rate, l.advance, l.other, l.note, order];
+    if (l.draw) parts.push('d' + l.draw);
+    return hash(parts.join('\u0001'));
+}
 function lineProps(sid, l, order) {
     return {
         Detail: titleW(l.detail), SheetId: rtW(sid), LineId: rtW(l.id), Date: dateW(l.date),
-        Rate: numW(l.rate), Advance: numW(l.advance), Other: numW(l.other), Note: rtW(l.note), Order: { number: order }, Hash: rtW(lineHash(l, order))
+        Rate: numW(l.rate), Advance: numW(l.advance), Other: numW(l.other), Draw: numW(l.draw), Note: rtW(l.note), Order: { number: order }, Hash: rtW(lineHash(l, order))
     };
 }
 /* Order values are kept as they are whenever the relative order is unchanged, so deleting or inserting a row in the
@@ -113,7 +117,7 @@ function assignOrder(lines, byLid) {
 }
 function readLine(page) {
     const p = page.properties || {};
-    return { id: rtR(p.LineId), date: dateR(p.Date), detail: titleR(p.Detail) === '(blank)' ? '' : titleR(p.Detail), rate: amt(numR(p.Rate)), advance: amt(numR(p.Advance)), other: amt(numR(p.Other)), note: rtR(p.Note) };
+    return { id: rtR(p.LineId), date: dateR(p.Date), detail: titleR(p.Detail) === '(blank)' ? '' : titleR(p.Detail), rate: amt(numR(p.Rate)), advance: amt(numR(p.Advance)), other: amt(numR(p.Other)), draw: amt(numR(p.Draw)), note: rtR(p.Note) };
 }
 function cleanLine(x, i) {
     x = x && typeof x === 'object' ? x : {};
@@ -121,7 +125,7 @@ function cleanLine(x, i) {
     return {
         id: ID_RE.test(String(x.id || '')) ? String(x.id) : 'l' + i + hash(JSON.stringify(x)),
         date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? x.date : '',
-        detail: S(x.detail, 1500).trim(), rate: n(x.rate), advance: n(x.advance), other: n(x.other), note: S(x.note, 300).trim()
+        detail: S(x.detail, 1500).trim(), rate: n(x.rate), advance: n(x.advance), other: n(x.other), draw: n(x.draw), note: S(x.note, 300).trim()
     };
 }
 
@@ -143,9 +147,12 @@ async function runOps(c, ops, reserve) {
     return ops.length - i;
 }
 
+const SCHEMA_OK = new Set();   // databases already checked by this server / isolate
 async function putSheet(env, id, b) {
     if (!ID_RE.test(id)) return fail(400, 'Invalid sheet id');
     if (!b || typeof b !== 'object') return fail(400, 'Missing body');
+    const sk = env.NOTION_EXP_SHEETS_DB + '|' + env.NOTION_EXP_LINES_DB;
+    if (!SCHEMA_OK.has(sk)) { await ensureSchema(env); SCHEMA_OK.add(sk); }   // self-heal: adds the Draw column the first time an upgraded app saves
     const sh = {
         id, ref: S(b.ref, 200), group: S(b.group, 500), guide: S(b.guide, 200), car: S(b.car, 200), pax: S(b.pax, 100),
         from: b.from, to: b.to, cash: b.cash, remark: S(b.remark, 1500), updatedAt: Number(b.updatedAt) || Date.now()
@@ -214,7 +221,7 @@ async function setup(env, b) {
     });
     const lines = await c.call('POST', '/databases', {
         parent: { type: 'page_id', page_id: parent }, title: [{ type: 'text', text: { content: 'Tour Expense Lines' } }],
-        properties: { Detail: { title: {} }, Date: D(), Rate: N(), Advance: N(), Other: N(), Note: T(), SheetId: T(), LineId: T(), Order: P(), Hash: T() }
+        properties: { Detail: { title: {} }, Date: D(), Rate: N(), Advance: N(), Other: N(), Draw: N(), Note: T(), SheetId: T(), LineId: T(), Order: P(), Hash: T() }
     });
     return ok({ NOTION_EXP_SHEETS_DB: sheets.id.replace(/-/g, ''), NOTION_EXP_LINES_DB: lines.id.replace(/-/g, '') });
 }
@@ -228,8 +235,9 @@ async function ensureSchema(env) {
     const sUp = {}, lUp = {};
     if (!sp.Name) { if (sp.Group) sUp.Group = { name: 'Name' }; else sUp.Name = { rich_text: {} }; }
     if (!lp.Note) lUp.Note = { rich_text: {} };
+    if (!lp.Draw) lUp.Draw = { number: { format: 'number_with_commas' } };
     if (Object.keys(sUp).length) { await c.call('PATCH', '/databases/' + env.NOTION_EXP_SHEETS_DB, { properties: sUp }); changed.push('Name'); }
-    if (Object.keys(lUp).length) { await c.call('PATCH', '/databases/' + env.NOTION_EXP_LINES_DB, { properties: lUp }); changed.push('Note'); }
+    if (Object.keys(lUp).length) { await c.call('PATCH', '/databases/' + env.NOTION_EXP_LINES_DB, { properties: lUp }); changed.push(Object.keys(lUp).join('+')); }
     return changed;
 }
 
@@ -239,7 +247,7 @@ export async function handle(req, env) {
     const method = req.method.toUpperCase();
     const path = '/' + String(req.path || '').replace(/^\/?api\/?/, '').replace(/^\/+|\/+$/g, '');
     const parts = path.split('/').filter(Boolean);
-    if (parts[0] === 'health') return ok({ ok: true, needsPasscode: !!env.APP_PASSCODE, version: '1.1.2' });
+    if (parts[0] === 'health') return ok({ ok: true, needsPasscode: !!env.APP_PASSCODE, version: '1.2.0' });
     if (env.APP_PASSCODE && !sameSecret(req.key, env.APP_PASSCODE)) return fail(401, 'Wrong or missing passcode');
     if (!env.NOTION_EXP_KEY) return fail(500, 'Server is missing NOTION_EXP_KEY');
     try {

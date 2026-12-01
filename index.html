@@ -86,7 +86,12 @@
     .sync-chip.ok { color: #15803d; border-color: #86efac; }
     .sync-chip.busy { color: var(--brand-t); border-color: var(--brand-t); }
     .sync-chip.err { color: #b91c1c; border-color: #fca5a5; }
-    .filters { position: sticky; top: 50px; z-index: 19; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 0 0 8px; background: var(--bg); max-width: 210mm; margin: 0 auto; font-size: 12px; color: var(--muted); }
+    .filters { position: sticky; top: 50px; z-index: 19; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 0 0 8px; background: var(--bg); max-width: 240mm; margin: 0 auto; font-size: 12px; color: var(--muted); }
+    .pdfbar { max-width: 240mm; margin: 0 auto 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+    .pdfbar label.pk { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--fieldline); background: var(--field); color: var(--text); border-radius: 999px; padding: 3px 11px; cursor: pointer; white-space: nowrap; }
+    .pdfbar label.pk.off { opacity: .65; text-decoration: line-through; }
+    .pdfbar .pdfwarn { color: #b45309; font-weight: 600; }
+    .sum-print { display: none; }
     .chip { border: 1px solid var(--fieldline); background: var(--field); color: var(--text); border-radius: 999px; padding: 3px 11px; font-size: 12px; }
     .chip.active { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
     .sort-chip { border-color: var(--brand-t); color: var(--brand-t); font-weight: 600; }
@@ -95,7 +100,7 @@
     .f-search { flex: 1 1 9rem; min-width: 7rem; }
     .f-date { width: 8.6rem; }
     .f-sep { color: var(--faint); }
-    .banner { max-width: 210mm; margin: 0 auto 10px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+    .banner { max-width: 240mm; margin: 0 auto 10px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
     .banner[hidden] { display: none; }
     .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 90; background: #1f2937; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: flex; gap: 14px; align-items: center; max-width: 92vw; }
     .toast[hidden] { display: none; }
@@ -103,7 +108,7 @@
     .backdrop { display: none; }
 
     /* ---------- expense sheet ---------- */
-    .sheet { max-width: 210mm; margin: 0 auto; background: var(--card); padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,.1), 0 4px 10px -6px rgba(0,0,0,.1); }
+    .sheet { max-width: 240mm; margin: 0 auto; background: var(--card); padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,.1), 0 4px 10px -6px rgba(0,0,0,.1); }
     .doc-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.5rem 0 1rem; }
     .doc-head .left { flex: 1; min-width: 0; padding-right: 1rem; }
     .doc-head .right { flex: none; text-align: right; }
@@ -127,7 +132,7 @@
     .filter-note { display: none; margin-bottom: .5rem; font-size: .8rem; font-weight: 600; color: var(--brand-t); }
     .filter-note.on { display: block; }
 
-    .cols, .t-row { display: grid; grid-template-columns: 8.4rem 1fr 6.6rem 6.6rem 6.6rem 2rem; align-items: center; }
+    .cols, .t-row { display: grid; grid-template-columns: 8.4rem 1fr 6.6rem 6.6rem 6.6rem 6.6rem 2rem; align-items: center; }
     .cols { background: var(--brand); color: #fff; border-radius: 3px; margin-bottom: .25rem; }
     .cols div { padding: .6rem .6rem; font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
     .cols .r { text-align: right; }
@@ -136,7 +141,7 @@
     .t-row:nth-child(even) { background: color-mix(in srgb, var(--tint) 35%, transparent); }
     .cell { display: block; padding: .2rem .45rem; min-width: 0; }
     .cl { display: none; }
-    .c-note { grid-column: 2 / 6; display: none; align-items: center; gap: .3rem; padding-top: 0; }
+    .c-note { grid-column: 2 / 7; display: none; align-items: center; gap: .3rem; padding-top: 0; }
     .c-note::before { content: '#'; color: var(--brand-t); font-weight: 700; font-size: .8rem; opacity: .8; }
     .t-row.show-note .c-note { display: flex; }
     .c-note input { font-size: .8rem; color: var(--muted); font-style: italic; padding: .1rem .15rem .4rem; }
@@ -157,7 +162,7 @@
     .sum td.fcol, .sum th.fcol { color: var(--brand-t); }
     .sum tr.grand td.fcol { color: #fff; }
     .doc-foot { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 10px; color: var(--faint); gap: 1rem; }
-    .help { max-width: 210mm; margin: 16px auto 0; font-size: .75rem; color: var(--brand-t); text-align: center; background: var(--act); padding: 1rem; border-radius: 8px; border: 1px solid var(--tint); line-height: 1.7; }
+    .help { max-width: 240mm; margin: 16px auto 0; font-size: .75rem; color: var(--brand-t); text-align: center; background: var(--act); padding: 1rem; border-radius: 8px; border: 1px solid var(--tint); line-height: 1.7; }
 
     .ac-pop { position: absolute; z-index: 70; background: var(--card); border: 1px solid var(--fieldline); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.15); max-height: 260px; overflow-y: auto; padding: 4px; font-size: 13px; color: var(--text); font-weight: 400; }
     .ac-pop[hidden] { display: none; }
@@ -204,13 +209,13 @@
         .topbar { gap: 6px; } .topbar .btn { white-space: nowrap; padding: 8px 10px; } .status { display: none; }
         .filters { position: static; }
         .cols { display: none; }
-        /* each expense becomes a small card: date / detail / three amounts */
-        .t-row { grid-template-columns: repeat(3, 1fr); gap: .15rem .4rem; padding: .55rem .2rem .65rem; border: 1px solid var(--line); border-radius: 10px; margin-bottom: .55rem; background: var(--card) !important; }
-        .t-row .c-date { grid-column: 1 / 3; grid-row: 1; }
-        .t-row .row-del { grid-column: 3; grid-row: 1; justify-self: end; width: 40px; height: 40px; font-size: 1.4rem; margin-right: .2rem; }
+        /* each expense becomes a small card: date / detail / four amounts (2 x 2) / note */
+        .t-row { grid-template-columns: repeat(4, 1fr); gap: .15rem .4rem; padding: .55rem .2rem .65rem; border: 1px solid var(--line); border-radius: 10px; margin-bottom: .55rem; background: var(--card) !important; }
+        .t-row .c-date { grid-column: 1 / 4; grid-row: 1; }
+        .t-row .row-del { grid-column: 4; grid-row: 1; justify-self: end; width: 40px; height: 40px; font-size: 1.4rem; margin-right: .2rem; }
         .t-row .c-detail { grid-column: 1 / -1; grid-row: 2; }
-        .t-row .c-rate { grid-column: 1; grid-row: 3; } .t-row .c-adv { grid-column: 2; grid-row: 3; } .t-row .c-oth { grid-column: 3; grid-row: 3; }
-        .t-row .c-note { grid-column: 1 / -1; grid-row: 4; }
+        .t-row .c-rate { grid-column: 1 / 3; grid-row: 3; } .t-row .c-adv { grid-column: 3 / 5; grid-row: 3; } .t-row .c-oth { grid-column: 1 / 3; grid-row: 4; } .t-row .c-draw { grid-column: 3 / 5; grid-row: 4; }
+        .t-row .c-note { grid-column: 1 / -1; grid-row: 5; }
         .t-row.show-note .c-note { display: block; }
         .c-note::before { display: none; }
         .c-note input { font-style: normal; color: var(--text); }
@@ -240,22 +245,28 @@
         input:hover, [contenteditable]:hover { background: transparent !important; }
         .fld input { border-bottom-color: transparent; }
         .fld.blank { display: none; }
-        .cols, .t-row { grid-template-columns: 7rem 1fr 5.6rem 5.6rem 5.6rem; }
+        .cols, .t-row { grid-template-columns: var(--pcols, 7rem 1fr 5.6rem 5.6rem 5.6rem 5.6rem); }
         .row-del { display: none !important; }
         .t-row.blank { display: none !important; }
         .t-row, .t-row:nth-child(even) { border: none; border-bottom: 1px solid var(--soft); border-radius: 0; background: transparent !important; padding: 0; margin: 0; }
         .cell input { border: none !important; background: transparent !important; min-height: 0; padding: .2rem .15rem; }
         .cols { display: grid !important; }
-        .t-row .c-date, .t-row .c-detail, .t-row .c-rate, .t-row .c-adv, .t-row .c-oth { grid-column: auto; grid-row: auto; }
+        .t-row .c-date, .t-row .c-detail, .t-row .c-rate, .t-row .c-adv, .t-row .c-oth, .t-row .c-draw { grid-column: auto; grid-row: auto; }
         .fld input, .cell input { font-size: 12px !important; }
         .cl { display: none !important; }
         .c-note, .t-row.show-note .c-note { display: none !important; }
-        .t-row.has-note .c-note { display: flex !important; grid-column: 2 / 6; grid-row: auto; }
+        .t-row.has-note .c-note { display: flex !important; grid-column: 2 / -1; grid-row: auto; }
         .c-note input { font-size: .72rem !important; padding: 0 .15rem .25rem !important; }
         input[type=date]::-webkit-calendar-picker-indicator { display: none; }
         input.empty { color: transparent !important; }
         .cols { -webkit-print-color-adjust: exact; }
         .sum tr { break-inside: avoid; }
+        /* PDF privacy mode: columns ticked "hidden" disappear only on paper */
+        .pm-rate .h-rate, .pm-rate .c-rate, .pm-advance .h-adv, .pm-advance .c-adv,
+        .pm-other .h-oth, .pm-other .c-oth, .pm-draw .h-draw, .pm-draw .c-draw { display: none !important; }
+        .pm-other .t-row.has-note .c-note { display: none !important; }
+        .sum-screen { display: none !important; }
+        table.sum-print { display: table; }
     }
 </style>
 </head>
@@ -296,6 +307,7 @@
             <button class="btn btn-primary" id="btn-print">🖨 Save as PDF</button>
         </div>
         <div class="filters no-print" id="filters"></div>
+        <div class="pdfbar no-print" id="pdfbar"></div>
         <div class="banner no-print" id="storage-banner" hidden>
             ⚠ This browser is blocking local storage. Your data will be lost when you close the page — turn on Notion sync or back it up to a file first.
         </div>
@@ -325,11 +337,12 @@
             </div>
             <div class="filter-note" id="filter-note"></div>
 
-            <div class="cols"><div>Date</div><div>Detail (Running)</div><div class="r">Rate</div><div class="r">Advance</div><div class="r">Other</div><div class="no-print"></div></div>
+            <div class="cols"><div>Date</div><div>Detail (Running)</div><div class="r h-rate">Rate</div><div class="r h-adv">P. Adv</div><div class="r h-oth">Other</div><div class="r h-draw">P. Draw</div><div class="no-print"></div></div>
             <div id="rows"></div>
             <button class="btn-addrow no-print" id="btn-addrow">+ ADD ROW</button>
 
-            <table class="sum"><tbody id="sum-rows"></tbody></table>
+            <table class="sum sum-screen"><tbody id="sum-rows"></tbody></table>
+            <table class="sum sum-print"><tbody id="sum-print"></tbody></table>
             <div class="doc-foot"><div id="footer-company"></div><div id="footer-count"></div></div>
         </div>
 
@@ -387,16 +400,18 @@
 /* ============ constants ============ */
 const K = {
     docs: 'tes:v1:docs', cur: 'tes:v1:current', backup: 'tes:v1:lastBackup', presets: 'tes:v1:presets', tags: 'tes:v1:tags', theme: 'tcs:v1:theme',
-    api: 'tes:v1:api', key: 'tes:v1:key', syncon: 'tes:v1:syncon', dels: 'tes:v1:dels', lastsync: 'tes:v1:lastsync'
+    pdfhide: 'tes:v1:pdfhide', api: 'tes:v1:api', key: 'tes:v1:key', syncon: 'tes:v1:syncon', dels: 'tes:v1:dels', lastsync: 'tes:v1:lastsync'
 };
-const APP_VERSION = '1.1.2';
+const APP_VERSION = '1.2.0';
 const DEFAULT_COMPANY = 'INDOSIAMCEYLON INTERNATIONAL';
 const DEFAULT_ADDRESS = '94 Ratchaprarop Road, Thanon Phaya Thai, Ratchathewi, Bangkok 10400';
 const DEFAULT_PRESETS = ['Guide fee', 'Car hire', 'Toll fee', 'Parking', 'Fuel', 'Drinking water', 'Tips', 'Entrance fee', 'Lunch', 'Dinner', 'Boat fee'];
 const DEFAULT_TAGS = ['Tips', 'Drinking water', 'Emergency parking', 'Toll', 'Gift', 'Others'];
 const MAX_LINES = 500, START_ROWS = 6;
-const AMT = ['rate', 'advance', 'other'];
-const AMT_LABEL = { rate: 'Rate', advance: 'Advance', other: 'Other' };
+const AMT = ['rate', 'advance', 'other', 'draw'];   // 'draw' (P. Draw) is subtracted from the net total
+const AMT_LABEL = { rate: 'Rate', advance: 'P. Adv', other: 'Other', draw: 'P. Draw' };
+const CELL_CLS = { rate: 'rate', advance: 'adv', other: 'oth', draw: 'draw' };
+let PDFHIDE = new Set((() => { try { const a = JSON.parse(localStorage.getItem('tes:v1:pdfhide') || '[]'); return Array.isArray(a) ? a.filter((k) => ['rate', 'advance', 'other', 'draw'].includes(k)) : []; } catch (e) { return []; } })());   // columns left out of the PDF only
 const HFIELDS = ['group', 'guide', 'car', 'pax', 'from', 'to', 'cash', 'remark'];
 
 let D = null;                 // sheet currently open
@@ -459,7 +474,7 @@ function lget(k, d) { try { const v = localStorage.getItem(k); return v == null 
 function lset(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 
 /* ============ data model ============ */
-function newLine(date) { return { id: newId(), date: date || '', detail: '', rate: '', advance: '', other: '', note: '' }; }
+function newLine(date) { return { id: newId(), date: date || '', detail: '', rate: '', advance: '', other: '', draw: '', note: '' }; }
 function blankDoc() {
     const lines = []; for (let i = 0; i < START_ROWS; i++) lines.push(newLine());
     return {
@@ -467,21 +482,21 @@ function blankDoc() {
         date: longDate(), ref: '', group: '', guide: '', car: '', pax: '', from: '', to: '', cash: '', remark: '', lines
     };
 }
-const lineBlank = (l) => !l.detail.trim() && !l.rate && !l.advance && !l.other && !(l.note || '').trim();   // a row with only a date counts as empty (not printed, not synced)
-const lineSum = (l) => num(l.rate) + num(l.advance) + num(l.other);
+const lineBlank = (l) => !l.detail.trim() && !l.rate && !l.advance && !l.other && !l.draw && !(l.note || '').trim();   // a row with only a date counts as empty (not printed, not synced)
+const lineSum = (l) => num(l.rate) + num(l.advance) + num(l.other) - num(l.draw);
 function isBlank(d) {
     if (!d) return false;
     if (['ref', 'group', 'guide', 'car', 'pax', 'from', 'to', 'cash', 'remark'].some((k) => str(d[k]).trim())) return false;
     return d.lines.every(lineBlank);
 }
-function totals(d, pass) {
-    const t = { rate: 0, advance: 0, other: 0, sum: 0, count: 0, cRate: 0, cAdvance: 0, cOther: 0 };
+function totals(d, pass, vis) {   // vis(k): optional column filter (PDF privacy mode); the net total only adds the visible columns
+    const t = { rate: 0, advance: 0, other: 0, draw: 0, sum: 0, count: 0, cRate: 0, cAdvance: 0, cOther: 0, cDraw: 0 };
     d.lines.forEach((l) => {
         if (lineBlank(l) || (pass && !pass(l))) return;
         t.count++;
         AMT.forEach((k) => { t[k] += num(l[k]); if (num(l[k]) !== 0) t['c' + k[0].toUpperCase() + k.slice(1)]++; });
     });
-    t.sum = t.rate + t.advance + t.other;
+    t.sum = AMT.reduce((a, k) => (vis && !vis(k) ? a : a + (k === 'draw' ? -t[k] : t[k])), 0);
     return t;
 }
 function normalizeDoc(x) {
@@ -499,7 +514,7 @@ function normalizeDoc(x) {
         const lid = str(l.id);
         out.lines.push({
             id: /^[A-Za-z0-9_-]{4,64}$/.test(lid) ? lid : newId() + i, date: isISO(l.date) ? l.date : '', detail: str(l.detail),
-            rate: fixAmt(l.rate), advance: fixAmt(l.advance), other: fixAmt(l.other), note: str(l.note).slice(0, 300)
+            rate: fixAmt(l.rate), advance: fixAmt(l.advance), other: fixAmt(l.other), draw: fixAmt(l.draw), note: str(l.note).slice(0, 300)
         });
     });
     const seen = new Set(); out.lines.forEach((l) => { if (seen.has(l.id)) l.id = newId(); seen.add(l.id); });
@@ -525,8 +540,8 @@ function buildRow(l, i) {
     const del = el('button', 'row-del no-print', '×'); del.type = 'button'; del.dataset.act = 'del-row'; del.title = 'Delete this row'; del.setAttribute('aria-label', 'Delete row');
     r.append(
         cell('c-date', 'Date', fieldInput('date', 'date', l.date)), cell('c-detail', 'Detail', det),
-        cell('c-rate', 'Rate', fieldInput('text', 'rate', l.rate, '0')), cell('c-adv', 'Advance', fieldInput('text', 'advance', l.advance, '0')),
-        cell('c-oth', 'Other', fieldInput('text', 'other', l.other, '0')), del, cell('c-note', 'Note / tag (Other)', note)
+        cell('c-rate', 'Rate', fieldInput('text', 'rate', l.rate, '0')), cell('c-adv', 'P. Adv', fieldInput('text', 'advance', l.advance, '0')),
+        cell('c-oth', 'Other', fieldInput('text', 'other', l.other, '0')), cell('c-draw', 'P. Draw', fieldInput('text', 'draw', l.draw, '0')), del, cell('c-note', 'Note / tag (Other)', note)
     );
     return r;
 }
@@ -544,32 +559,70 @@ function passes(l) {
     if (FILTER.to && (!l.date || l.date > FILTER.to)) return false;
     return true;
 }
-function summary() {
-    const all = totals(D, null), act = filterActive(), fl = act ? totals(D, passes) : null;
-    const body = $('sum-rows'); body.textContent = '';
+const fmtNeg = (n) => (Math.round(n) ? '\u2212' + fmt(n) : '0');   // P. Draw is shown as a minus amount
+const pdfVis = (k) => !PDFHIDE.has(k);
+function buildSum(body, all, fl, vis) {
+    body.textContent = '';
     const addTr = (cls, label, a, b) => {
         const tr = el('tr', cls); tr.appendChild(el('td', null, label)); tr.appendChild(el('td', null, a));
         if (fl) tr.appendChild(el('td', 'fcol', b == null ? '' : b));
         body.appendChild(tr);
     };
     if (fl) { const tr = el('tr'); tr.append(el('th', null, ''), el('th', null, 'All'), el('th', 'fcol', 'Filtered')); body.appendChild(tr); }
-    AMT.forEach((k) => addTr('', AMT_LABEL[k], fmt(all[k]), fl ? fmt(fl[k]) : null));
-    addTr('grand', 'Total expenses', fmt(all.sum), fl ? fmt(fl.sum) : null);
+    AMT.forEach((k) => {
+        if (!vis(k)) return;
+        const f = k === 'draw' ? fmtNeg : fmt;
+        addTr('', AMT_LABEL[k], f(all[k]), fl ? f(fl[k]) : null);
+    });
+    addTr('grand', vis('draw') && all.draw !== 0 ? 'Net total' : 'Total expenses', fmt(all.sum), fl ? fmt(fl.sum) : null);
+    // Balance follows the visible columns: a hidden column counts as 0, so the PDF always adds up for the reader
     if (str(D.cash).trim()) {
+        const cols = ['advance', 'other'].filter(vis);
         addTr('', 'Cash advance received', fmt(num(D.cash)), null);
-        addTr('bal', 'Balance (cash − Advance − Other)', fmt(num(D.cash) - all.advance - all.other), null);
+        addTr('bal', 'Balance' + (cols.length ? ' (cash \u2212 ' + cols.map((k) => AMT_LABEL[k]).join(' \u2212 ') + ')' : ''), fmt(num(D.cash) - cols.reduce((x, k) => x + all[k], 0)), null);
     }
-    $('footer-count').textContent = all.count + ' expense line' + (all.count === 1 ? '' : 's') + ' · ' + shortTime(D.updatedAt);
+}
+function renderSums() {
+    const act = filterActive();
+    const all = totals(D, null), fl = act ? totals(D, passes) : null;
+    buildSum($('sum-rows'), all, fl, () => true);
+    buildSum($('sum-print'), totals(D, null, pdfVis), act ? totals(D, passes, pdfVis) : null, pdfVis);
+}
+function summary() {
+    const all = totals(D, null);
+    renderSums();
+    $('footer-count').textContent = all.count + ' expense line' + (all.count === 1 ? '' : 's') + ' \u00b7 ' + shortTime(D.updatedAt);
     $('footer-company').textContent = (D.company || '') + ' - Tour Expense Sheet' + (D.ref ? ' ' + D.ref : '');
     renderFilters(all);
     applyFilter();
     markBlankFields();
 }
+function applyPdfMask() {
+    const sh = $('sheet');
+    AMT.forEach((k) => sh.classList.toggle('pm-' + k, PDFHIDE.has(k)));
+    const n = AMT.filter(pdfVis).length;
+    sh.style.setProperty('--pcols', '7rem 1fr' + ' 5.6rem'.repeat(n));
+}
+function renderPdfBar() {
+    const b = $('pdfbar'); b.textContent = '';
+    b.appendChild(el('span', null, 'Show in PDF:'));
+    AMT.forEach((k) => {
+        const lab = el('label', 'pk' + (PDFHIDE.has(k) ? ' off' : ''));
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !PDFHIDE.has(k);
+        cb.addEventListener('change', () => {
+            if (cb.checked) PDFHIDE.delete(k); else PDFHIDE.add(k);
+            lset(K.pdfhide, JSON.stringify([...PDFHIDE]));
+            applyPdfMask(); renderPdfBar(); if (D) renderSums();
+        });
+        lab.append(cb, document.createTextNode(AMT_LABEL[k])); b.appendChild(lab);
+    });
+    if (PDFHIDE.size) b.appendChild(el('span', 'pdfwarn', '\u26a0 Hidden in the PDF only: ' + AMT.filter((k) => PDFHIDE.has(k)).map((k) => AMT_LABEL[k]).join(', ') + ' \u2014 the screen still shows everything'));
+}
 function markBlankFields() { document.querySelectorAll('#info .fld').forEach((f) => { const i = f.querySelector('input'); f.classList.toggle('blank', ![...f.querySelectorAll('input')].some((x) => x.value.trim())); }); }
 function renderFilters(all) {
     const f = $('filters'); f.textContent = '';
     f.appendChild(el('span', null, 'Filter:'));
-    [['all', 'All', all.count], ['rate', 'Rate', all.cRate], ['advance', 'Advance', all.cAdvance], ['other', 'Other', all.cOther]].forEach(([k, l, n]) => {
+    [['all', 'All', all.count], ['rate', 'Rate', all.cRate], ['advance', 'P. Adv', all.cAdvance], ['other', 'Other', all.cOther], ['draw', 'P. Draw', all.cDraw]].forEach(([k, l, n]) => {
         const b = el('button', 'chip' + (FILTER.cat === k ? ' active' : ''), l + ' ' + n); b.type = 'button';
         b.addEventListener('click', () => { FILTER.cat = k; summary(); });
         f.appendChild(b);
@@ -587,13 +640,10 @@ function renderFilters(all) {
     sb.addEventListener('click', sortByDate);
     f.appendChild(sb);
 }
-function updateFilteredTotals() { // keeps the search box focused: only refresh the totals table
-    const all = totals(D, null), fl = filterActive() ? totals(D, passes) : null;
+function updateFilteredTotals() { // keeps the search box focused: only refresh the totals tables
+    const fl = filterActive();
     const hadCol = !!$('sum-rows').querySelector('th'); if (!!fl !== hadCol) { const keep = document.activeElement; summary(); if (keep && keep.classList && keep.classList.contains('f-search')) { const n = document.querySelector('.f-search'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } return; }
-    if (!fl) return;
-    const rows = [...$('sum-rows').querySelectorAll('tr')].slice(1);
-    const vals = [fl.rate, fl.advance, fl.other, fl.sum];
-    rows.slice(0, 4).forEach((tr, i) => { const c = tr.querySelector('.fcol'); if (c) c.textContent = fmt(vals[i]); });
+    renderSums();
 }
 function applyFilter() {
     const act = filterActive();
@@ -1105,7 +1155,7 @@ async function pushDoc(d) {
     const stampv = d.updatedAt;
     const payload = {
         ref: d.ref, group: d.group, guide: d.guide, car: d.car, pax: d.pax, from: d.from, to: d.to, cash: d.cash, remark: d.remark, updatedAt: stampv,
-        lines: d.lines.filter((l) => !lineBlank(l)).map((l) => ({ id: l.id, date: l.date, detail: l.detail, rate: l.rate, advance: l.advance, other: l.other, note: l.note }))
+        lines: d.lines.filter((l) => !lineBlank(l)).map((l) => ({ id: l.id, date: l.date, detail: l.detail, rate: l.rate, advance: l.advance, other: l.other, draw: l.draw, note: l.note }))
     };
     for (let i = 0; i < 40; i++) {
         const r = await api('PUT', '/sheets/' + encodeURIComponent(d.id), payload);
@@ -1291,7 +1341,7 @@ if (window.matchMedia) {
     else { const d = blankDoc(); mutate((s) => { s[d.id] = d; }); populate(d); }
     setMsg(storageOk ? 'Ready · auto-save on' : 'Cannot save to this device!', !storageOk);
     renderSync();
-    applyPageSize();
+    applyPageSize(); applyPdfMask(); renderPdfBar();
     if (syncOn()) setTimeout(() => syncNow(true, false), 800);
     else setTimeout(autoConnect, 600);
 })();

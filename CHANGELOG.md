@@ -3,6 +3,36 @@
 All notable changes to **Tour Expense Sheet** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-01
+
+### Added
+- **New amount column "P. Draw" (Personal Draw).** Type a positive number (for example `500`); it is shown as `-500` in the summary and is **subtracted** from the total: `Net total = Rate + P. Adv + Other - P. Draw`. It has its own filter chip, filtered totals, Notion column and JSON backup field.
+- **PDF privacy mode ("Show in PDF").** A row of checkboxes above the sheet (Rate, P. Adv, Other, P. Draw) decides which columns appear in the printed / saved PDF. Hiding happens **only on paper**: the screen always shows every column and the real totals.
+  - A hidden column disappears from the table and from the summary, and the net total in the PDF is recomputed from the visible columns only, so the document adds up for the reader.
+  - The note / tag line is hidden together with Other.
+  - **Balance** follows the visible columns: a hidden column counts as 0 (for example with Other hidden, the PDF shows `Balance (cash - P. Adv)`), so the figures on paper add up. The screen keeps `cash - P. Adv - Other`.
+  - The label reads **Net total** when a P. Draw amount is included, otherwise **Total expenses** (older sheets print exactly as before).
+  - The choice is remembered per device (browser) and a warning is shown while any column is hidden.
+- **Notion:** new `Draw` number column (comma format) in *Tour Expense Lines*. Databases created by earlier versions are upgraded automatically: the column is added on **Save & test** and, as a safety net, the first time an upgraded app saves a sheet.
+- Tests: Draw round-trip, unchanged-row hash stability, self-healing schema, and a PDF text check proving that hidden values, labels, notes, cash and balance never reach the PDF.
+
+### Changed
+- The label **Advance** is now **P. Adv** everywhere on screen and in the PDF. The data field and the Notion column are still called `Advance`, so nothing has to be renamed.
+- The sheet is wider on screen (240 mm instead of 210 mm) to fit four amount columns. On phones each expense card shows the four amounts in a 2 x 2 grid. The PDF layout adapts to the number of visible columns.
+- Line hash only includes Draw when it is used, so existing rows are **not** rewritten on the first sync after the upgrade.
+
+### Upgrade notes
+1. Deploy the new files; no new variables are needed.
+2. Open the site and press **Save & test** once in **Notion settings** (adds the `Draw` column; it also happens automatically on the first save).
+3. Existing sheets are unchanged: with no P. Draw amounts, every total is identical to 1.1.2.
+
+### Impacts / known issues
+- **PDF file name is unchanged** (`EXS_MM_REF_NAME`). The same name is used for an internal (all columns) and an external (some hidden) PDF, so check the "Hidden in the PDF only" warning before sending. If `MM` is empty (no tour start date) the name starts with `EXS_REF_NAME`.
+- Hiding covers amount columns only. Text typed in **Detail** or in a note is always printed, and a row whose only amount was in a hidden column still prints with its Date and Detail.
+- **Balance** is `cash - P. Adv - Other` on the visible columns; P. Draw is not part of it. Say so if P. Draw should reduce the balance as well.
+- The "Show in PDF" choice is a per-device setting and is not stored in Notion.
+- The Thai "How to use" text still says "Rate / Advance / Other"; edit it in `index.html` if you want it to match.
+
 ## [1.1.2] - 2026-11-30
 
 ### Changed

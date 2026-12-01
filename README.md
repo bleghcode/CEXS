@@ -1,6 +1,6 @@
 # Tour Expense Sheet
 
-เว็บแอปกรอกและกรองรายจ่ายทัวร์ (Date / Detail / Rate / Advance / Other) หน้าตาและระบบเดียวกับ Hotel Booking Status Report
+เว็บแอปกรอกและกรองรายจ่ายทัวร์ (Date / Detail / Rate / P. Adv / Other / P. Draw) หน้าตาและระบบเดียวกับ Hotel Booking Status Report
 บันทึกในเครื่องทันที และคัดลอกไปเก็บใน Notion อัตโนมัติ ใช้ได้ทั้งมือถือและคอมพิวเตอร์
 
 ## ไฟล์ในโปรเจกต์
@@ -67,10 +67,12 @@ npm start                # เปิด http://localhost:3000
 |---|---|
 | Detail (ชื่อหลัก) | รายละเอียด |
 | Date | วันที่ |
-| Rate, Advance, Other | จำนวนเงิน (เลขเต็ม มี comma) |
+| Rate, Advance, Other, Draw | จำนวนเงิน (เลขเต็ม มี comma) — Advance = P. Adv บนหน้าจอ, Draw = P. Draw (หักออก) |
+
 | Note | โน้ต/แท็กของ Other เช่น Tips, Drinking water |
 | SheetId, LineId, Order, Hash | คอลัมน์ช่วยซิงก์ (ซ่อนได้) — SheetId บอกว่ารายจ่ายนี้อยู่ชีตไหน |
 
+- ฐานข้อมูลเก่าที่ยังไม่มีคอลัมน์ `Draw` ระบบเพิ่มให้เองตอนกด **Save & test** หรือตอนบันทึกครั้งแรก
 - ถ้าเคยสร้างฐานข้อมูลจากเวอร์ชันแรก (มีคอลัมน์ `Group`) ไม่ต้องทำใหม่: กด **Save & test** ในแอป ระบบจะเปลี่ยน `Group` เป็น `Name` และเพิ่ม `Note` ให้เอง
 - อยากดูตามแท็กใน Notion: ทำ view ของ Tour Expense Lines แล้ว filter/group ด้วย `Note`
 
@@ -80,13 +82,15 @@ npm start                # เปิด http://localhost:3000
 - **Save as PDF**: ชื่อไฟล์เป็น `EXS_เดือน_Ref_Name` (เดือนมาจากวันเริ่มทัวร์ เช่น `EXS_11_GP-1234_Smith_family`) · บนมือถือ/แท็บเล็ตใช้กระดาษ **A3** บนคอมใช้ A4
 - ตัวเลขเป็นจำนวนเต็ม ไม่มีทศนิยม และขึ้น comma ทุก 3 หลักให้เอง (พิมพ์ 1200 → 1,200)
 - ใส่ตัวเลขใน Other แล้วจะมีช่อง **Note / tag** ขึ้นใต้แถว เลือกแท็กสำเร็จรูป (Tips, Drinking water, Emergency parking ...) หรือพิมพ์เองได้ — จัดการแท็กได้ที่ปุ่ม 🏷 Manage note tags
+- **P. Draw** ใส่เป็นเลขบวก ระบบหักออกจากยอดรวม (Net total = Rate + P. Adv + Other − P. Draw)
+- **Show in PDF**: ติ๊กเลือกคอลัมน์ที่จะให้ปรากฏใน PDF — ซ่อนเฉพาะตอนพิมพ์/Save PDF หน้าจอยังเห็นครบ ยอดรวมใน PDF คำนวณใหม่จากคอลัมน์ที่เห็น (Balance ใน PDF คิดเฉพาะคอลัมน์ที่เห็น คอลัมน์ที่ซ่อนนับเป็น 0)
 - ปุ่ม Filter: กรองตามคอลัมน์ / ค้นหา Detail และ Note / ช่วงวันที่ — ยอดรวมแสดง All และ Filtered, พิมพ์ PDF เฉพาะแถวที่กรอง
 - ☁ ซิงก์อัตโนมัติหลังแก้ไข 5 วินาที, ออฟไลน์ได้ แล้วซิงก์ให้เมื่อออนไลน์
 - แก้ชีตเดียวกันจาก 2 เครื่อง: ระบบเก็บฉบับล่าสุดจาก Notion และเก็บฉบับในเครื่องไว้เป็น “(local copy)” ไม่ให้ข้อมูลหาย
 
 ## สูตรสรุปยอด
-- Total expenses = Rate + Advance + Other
-- ถ้ากรอก "Cash advance received": Balance = เงินที่รับ − Advance − Other
+- Net total = Rate + P. Adv + Other − P. Draw (ไม่มี P. Draw จะแสดงเป็น Total expenses)
+- ถ้ากรอก "Cash advance received": Balance = เงินที่รับ − P. Adv − Other (ไม่รวม P. Draw)
   (ปรับสูตรได้ที่ฟังก์ชัน `summary()` ใน `index.html`)
 
 ## ข้อจำกัดที่ควรรู้
