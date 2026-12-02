@@ -91,13 +91,13 @@ function readSheet(page) {
 function lineHash(l, order) { // the Draw part is appended only when used, so rows saved before 1.2.0 keep the same Hash and are not rewritten
     const parts = [l.date, l.detail, l.rate, l.advance, l.other, l.note, order];
     if (l.draw) parts.push('d' + l.draw);
-    if (l.nRate || l.nAdv || l.nDraw) parts.push('n' + [l.nRate || '', l.nAdv || '', l.nDraw || ''].join('\u0002'));
+    if (l.nAdv || l.nDraw) parts.push('n' + [l.nAdv || '', l.nDraw || ''].join('\u0002'));
     return hash(parts.join('\u0001'));
 }
 function lineProps(sid, l, order) {
     return {
         Detail: titleW(l.detail), SheetId: rtW(sid), LineId: rtW(l.id), Date: dateW(l.date),
-        Rate: numW(l.rate), Advance: numW(l.advance), Other: numW(l.other), Draw: numW(l.draw), Note: rtW(l.note), 'Note Rate': rtW(l.nRate), 'Note Adv': rtW(l.nAdv), 'Note Draw': rtW(l.nDraw), Order: { number: order }, Hash: rtW(lineHash(l, order))
+        Rate: numW(l.rate), Advance: numW(l.advance), Other: numW(l.other), Draw: numW(l.draw), Note: rtW(l.note), 'Note Adv': rtW(l.nAdv), 'Note Draw': rtW(l.nDraw), Order: { number: order }, Hash: rtW(lineHash(l, order))
     };
 }
 /* Order values are kept as they are whenever the relative order is unchanged, so deleting or inserting a row in the
@@ -118,7 +118,7 @@ function assignOrder(lines, byLid) {
 }
 function readLine(page) {
     const p = page.properties || {};
-    return { id: rtR(p.LineId), date: dateR(p.Date), detail: titleR(p.Detail) === '(blank)' ? '' : titleR(p.Detail), rate: amt(numR(p.Rate)), advance: amt(numR(p.Advance)), other: amt(numR(p.Other)), draw: amt(numR(p.Draw)), note: rtR(p.Note), nRate: rtR(p['Note Rate']), nAdv: rtR(p['Note Adv']), nDraw: rtR(p['Note Draw']) };
+    return { id: rtR(p.LineId), date: dateR(p.Date), detail: titleR(p.Detail) === '(blank)' ? '' : titleR(p.Detail), rate: amt(numR(p.Rate)), advance: amt(numR(p.Advance)), other: amt(numR(p.Other)), draw: amt(numR(p.Draw)), note: rtR(p.Note), nAdv: rtR(p['Note Adv']), nDraw: rtR(p['Note Draw']) };
 }
 function cleanLine(x, i) {
     x = x && typeof x === 'object' ? x : {};
@@ -126,7 +126,7 @@ function cleanLine(x, i) {
     return {
         id: ID_RE.test(String(x.id || '')) ? String(x.id) : 'l' + i + hash(JSON.stringify(x)),
         date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? x.date : '',
-        detail: S(x.detail, 1500).trim(), rate: n(x.rate), advance: n(x.advance), other: n(x.other), draw: n(x.draw), note: S(x.note, 300).trim(), nRate: S(x.nRate, 300).trim(), nAdv: S(x.nAdv, 300).trim(), nDraw: S(x.nDraw, 300).trim()
+        detail: S(x.detail, 1500).trim(), rate: n(x.rate), advance: n(x.advance), other: n(x.other), draw: n(x.draw), note: S(x.note, 300).trim(), nAdv: S(x.nAdv, 300).trim(), nDraw: S(x.nDraw, 300).trim()
     };
 }
 
@@ -222,7 +222,7 @@ async function setup(env, b) {
     });
     const lines = await c.call('POST', '/databases', {
         parent: { type: 'page_id', page_id: parent }, title: [{ type: 'text', text: { content: 'Tour Expense Lines' } }],
-        properties: { Detail: { title: {} }, Date: D(), Rate: N(), Advance: N(), Other: N(), Draw: N(), Note: T(), 'Note Rate': T(), 'Note Adv': T(), 'Note Draw': T(), SheetId: T(), LineId: T(), Order: P(), Hash: T() }
+        properties: { Detail: { title: {} }, Date: D(), Rate: N(), Advance: N(), Other: N(), Draw: N(), Note: T(), 'Note Adv': T(), 'Note Draw': T(), SheetId: T(), LineId: T(), Order: P(), Hash: T() }
     });
     return ok({ NOTION_EXP_SHEETS_DB: sheets.id.replace(/-/g, ''), NOTION_EXP_LINES_DB: lines.id.replace(/-/g, '') });
 }
@@ -236,7 +236,7 @@ async function ensureSchema(env) {
     const sUp = {}, lUp = {};
     if (!sp.Name) { if (sp.Group) sUp.Group = { name: 'Name' }; else sUp.Name = { rich_text: {} }; }
     if (!lp.Note) lUp.Note = { rich_text: {} };
-    for (const nm of ['Note Rate', 'Note Adv', 'Note Draw']) if (!lp[nm]) lUp[nm] = { rich_text: {} };
+    for (const nm of ['Note Adv', 'Note Draw']) if (!lp[nm]) lUp[nm] = { rich_text: {} };
     if (!lp.Draw) lUp.Draw = { number: { format: 'number_with_commas' } };
     if (Object.keys(sUp).length) { await c.call('PATCH', '/databases/' + env.NOTION_EXP_SHEETS_DB, { properties: sUp }); changed.push('Name'); }
     if (Object.keys(lUp).length) { await c.call('PATCH', '/databases/' + env.NOTION_EXP_LINES_DB, { properties: lUp }); changed.push(Object.keys(lUp).join('+')); }

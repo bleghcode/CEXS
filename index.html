@@ -270,7 +270,7 @@
         /* PDF privacy mode: columns ticked "hidden" disappear only on paper */
         .pm-rate .h-rate, .pm-rate .c-rate, .pm-advance .h-adv, .pm-advance .c-adv,
         .pm-other .h-oth, .pm-other .c-oth, .pm-draw .h-draw, .pm-draw .c-draw { display: none !important; }
-        .pm-rate .nt-rate, .pm-advance .nt-advance, .pm-other .nt-other, .pm-draw .nt-draw { display: none !important; }
+        .pm-advance .nt-advance, .pm-other .nt-other, .pm-draw .nt-draw { display: none !important; }
         .sum-screen { display: none !important; }
         table.sum-print { display: table; }
     }
@@ -416,7 +416,8 @@ const DEFAULT_TAGS = ['Tips', 'Drinking water', 'Emergency parking', 'Toll', 'Gi
 const MAX_LINES = 500, START_ROWS = 6;
 const AMT = ['rate', 'advance', 'other', 'draw'];   // 'draw' (P. Draw) is subtracted from the net total
 const AMT_LABEL = { rate: 'Rate', advance: 'P. Adv', other: 'Other', draw: 'P. Draw' };
-const NOTE_FIELDS = { rate: 'nRate', advance: 'nAdv', other: 'note', draw: 'nDraw' };   // a note for every amount column ('note' = the original note under Other)
+const NOTE_FIELDS = { advance: 'nAdv', other: 'note', draw: 'nDraw' };   // a note for P. Adv / Other / P. Draw ('note' = the original note under Other); Rate has none because Detail already explains it
+const NOTE_COLS = Object.keys(NOTE_FIELDS);
 const NOTE_KEYS = Object.values(NOTE_FIELDS);
 const hasText = (l, k) => !!(l[k] || '').trim();
 const CELL_CLS = { rate: 'rate', advance: 'adv', other: 'oth', draw: 'draw' };
@@ -483,7 +484,7 @@ function lget(k, d) { try { const v = localStorage.getItem(k); return v == null 
 function lset(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 
 /* ============ data model ============ */
-function newLine(date) { return { id: newId(), date: date || '', detail: '', rate: '', advance: '', other: '', draw: '', note: '', nRate: '', nAdv: '', nDraw: '' }; }
+function newLine(date) { return { id: newId(), date: date || '', detail: '', rate: '', advance: '', other: '', draw: '', note: '', nAdv: '', nDraw: '' }; }
 function blankDoc() {
     const lines = []; for (let i = 0; i < START_ROWS; i++) lines.push(newLine());
     return {
@@ -523,7 +524,7 @@ function normalizeDoc(x) {
         const lid = str(l.id);
         out.lines.push({
             id: /^[A-Za-z0-9_-]{4,64}$/.test(lid) ? lid : newId() + i, date: isISO(l.date) ? l.date : '', detail: str(l.detail),
-            rate: fixAmt(l.rate), advance: fixAmt(l.advance), other: fixAmt(l.other), draw: fixAmt(l.draw), note: str(l.note).slice(0, 300), nRate: str(l.nRate).slice(0, 300), nAdv: str(l.nAdv).slice(0, 300), nDraw: str(l.nDraw).slice(0, 300)
+            rate: fixAmt(l.rate), advance: fixAmt(l.advance), other: fixAmt(l.other), draw: fixAmt(l.draw), note: str(l.note).slice(0, 300), nAdv: str(l.nAdv).slice(0, 300), nDraw: str(l.nDraw).slice(0, 300)
         });
     });
     const seen = new Set(); out.lines.forEach((l) => { if (seen.has(l.id)) l.id = newId(); seen.add(l.id); });
@@ -547,7 +548,7 @@ function noteBox(k, l) {
 }
 function updateNoteVis(r, l) {   // a note box shows when its column has an amount or already has text; has-note / pn only matter for the PDF
     let show = false, any = false;
-    AMT.forEach((k) => {
+    NOTE_COLS.forEach((k) => {
         const n = r.querySelector('.nt-' + k); if (!n) return;
         const on = !!l[k] || hasText(l, NOTE_FIELDS[k]);
         n.hidden = !on; show = show || on;
@@ -559,7 +560,7 @@ function buildRow(l, i) {
     const r = el('div', 't-row' + (lineBlank(l) ? ' blank' : '')); r.dataset.i = i;
     const det = fieldInput('text', 'detail', l.detail, 'Detail'); det.dataset.ac = 'detail';
     const del = el('button', 'row-del no-print', '×'); del.type = 'button'; del.dataset.act = 'del-row'; del.title = 'Delete this row'; del.setAttribute('aria-label', 'Delete row');
-    const notes = el('div', 'cell c-note'); AMT.forEach((k) => notes.appendChild(noteBox(k, l)));
+    const notes = el('div', 'cell c-note'); NOTE_COLS.forEach((k) => notes.appendChild(noteBox(k, l)));
     r.append(
         cell('c-date', 'Date', fieldInput('date', 'date', l.date)), cell('c-detail', 'Detail', det),
         cell('c-rate', 'Rate', fieldInput('text', 'rate', l.rate, '0')), cell('c-adv', 'P. Adv', fieldInput('text', 'advance', l.advance, '0')),
@@ -1177,7 +1178,7 @@ async function pushDoc(d) {
     const stampv = d.updatedAt;
     const payload = {
         ref: d.ref, group: d.group, guide: d.guide, car: d.car, pax: d.pax, from: d.from, to: d.to, cash: d.cash, remark: d.remark, updatedAt: stampv,
-        lines: d.lines.filter((l) => !lineBlank(l)).map((l) => ({ id: l.id, date: l.date, detail: l.detail, rate: l.rate, advance: l.advance, other: l.other, draw: l.draw, note: l.note, nRate: l.nRate, nAdv: l.nAdv, nDraw: l.nDraw }))
+        lines: d.lines.filter((l) => !lineBlank(l)).map((l) => ({ id: l.id, date: l.date, detail: l.detail, rate: l.rate, advance: l.advance, other: l.other, draw: l.draw, note: l.note, nAdv: l.nAdv, nDraw: l.nDraw }))
     };
     for (let i = 0; i < 40; i++) {
         const r = await api('PUT', '/sheets/' + encodeURIComponent(d.id), payload);
