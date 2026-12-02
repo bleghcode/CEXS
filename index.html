@@ -141,10 +141,12 @@
     .t-row:nth-child(even) { background: color-mix(in srgb, var(--tint) 35%, transparent); }
     .cell { display: block; padding: .2rem .45rem; min-width: 0; }
     .cl { display: none; }
-    .c-note { grid-column: 2 / 7; display: none; align-items: center; gap: .3rem; padding-top: 0; }
-    .c-note::before { content: '#'; color: var(--brand-t); font-weight: 700; font-size: .8rem; opacity: .8; }
+    .c-note { grid-column: 2 / 7; display: none; flex-wrap: wrap; gap: 0 .9rem; padding-top: 0; }
     .t-row.show-note .c-note { display: flex; }
-    .c-note input { font-size: .8rem; color: var(--muted); font-style: italic; padding: .1rem .15rem .4rem; }
+    .nt { flex: 1 1 11rem; display: flex; align-items: center; gap: .3rem; min-width: 0; }
+    .nt[hidden] { display: none; }
+    .nl { color: var(--brand-t); font-weight: 700; font-size: .72rem; white-space: nowrap; }
+    .nt input { font-size: .8rem; color: var(--muted); font-style: italic; padding: .1rem .15rem .4rem; }
     .cell input { padding: .35rem .15rem; min-height: 2rem; }
     .cell input.num { text-align: right; font-variant-numeric: tabular-nums; }
     .row-del { background: none; border: none; color: #ef4444; font-size: 1.15rem; line-height: 1; padding: 0; width: 28px; height: 28px; border-radius: 4px; opacity: .45; justify-self: center; }
@@ -217,8 +219,9 @@
         .t-row .c-rate { grid-column: 1 / 3; grid-row: 3; } .t-row .c-adv { grid-column: 3 / 5; grid-row: 3; } .t-row .c-oth { grid-column: 1 / 3; grid-row: 4; } .t-row .c-draw { grid-column: 3 / 5; grid-row: 4; }
         .t-row .c-note { grid-column: 1 / -1; grid-row: 5; }
         .t-row.show-note .c-note { display: block; }
-        .c-note::before { display: none; }
-        .c-note input { font-style: normal; color: var(--text); }
+        .nt:not([hidden]) { display: block; margin-bottom: .3rem; }
+        .nl { display: block; font-size: .62rem; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); margin-bottom: 2px; }
+        .nt input { font-style: normal; color: var(--text); }
         .cl { display: block; font-size: .62rem; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
         .cell { padding: .15rem .25rem; }
         .cell input { font-size: 16px; min-height: 2.6rem; padding: .4rem .6rem; border: 1px solid var(--fieldline); border-radius: 8px; background: var(--field); }
@@ -256,7 +259,10 @@
         .cl { display: none !important; }
         .c-note, .t-row.show-note .c-note { display: none !important; }
         .t-row.has-note .c-note { display: flex !important; grid-column: 2 / -1; grid-row: auto; }
-        .c-note input { font-size: .72rem !important; padding: 0 .15rem .25rem !important; }
+        .nt, .nt[hidden] { display: none !important; }
+        .nt.pn { display: flex !important; }
+        .nl { font-size: .68rem; }
+        .nt input { font-size: .72rem !important; padding: 0 .15rem .25rem !important; }
         input[type=date]::-webkit-calendar-picker-indicator { display: none; }
         input.empty { color: transparent !important; }
         .cols { -webkit-print-color-adjust: exact; }
@@ -264,7 +270,7 @@
         /* PDF privacy mode: columns ticked "hidden" disappear only on paper */
         .pm-rate .h-rate, .pm-rate .c-rate, .pm-advance .h-adv, .pm-advance .c-adv,
         .pm-other .h-oth, .pm-other .c-oth, .pm-draw .h-draw, .pm-draw .c-draw { display: none !important; }
-        .pm-other .t-row.has-note .c-note { display: none !important; }
+        .pm-rate .nt-rate, .pm-advance .nt-advance, .pm-other .nt-other, .pm-draw .nt-draw { display: none !important; }
         .sum-screen { display: none !important; }
         table.sum-print { display: table; }
     }
@@ -402,7 +408,7 @@ const K = {
     docs: 'tes:v1:docs', cur: 'tes:v1:current', backup: 'tes:v1:lastBackup', presets: 'tes:v1:presets', tags: 'tes:v1:tags', theme: 'tcs:v1:theme',
     pdfhide: 'tes:v1:pdfhide', api: 'tes:v1:api', key: 'tes:v1:key', syncon: 'tes:v1:syncon', dels: 'tes:v1:dels', lastsync: 'tes:v1:lastsync'
 };
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const DEFAULT_COMPANY = 'INDOSIAMCEYLON INTERNATIONAL';
 const DEFAULT_ADDRESS = '94 Ratchaprarop Road, Thanon Phaya Thai, Ratchathewi, Bangkok 10400';
 const DEFAULT_PRESETS = ['Guide fee', 'Car hire', 'Toll fee', 'Parking', 'Fuel', 'Drinking water', 'Tips', 'Entrance fee', 'Lunch', 'Dinner', 'Boat fee'];
@@ -410,6 +416,9 @@ const DEFAULT_TAGS = ['Tips', 'Drinking water', 'Emergency parking', 'Toll', 'Gi
 const MAX_LINES = 500, START_ROWS = 6;
 const AMT = ['rate', 'advance', 'other', 'draw'];   // 'draw' (P. Draw) is subtracted from the net total
 const AMT_LABEL = { rate: 'Rate', advance: 'P. Adv', other: 'Other', draw: 'P. Draw' };
+const NOTE_FIELDS = { rate: 'nRate', advance: 'nAdv', other: 'note', draw: 'nDraw' };   // a note for every amount column ('note' = the original note under Other)
+const NOTE_KEYS = Object.values(NOTE_FIELDS);
+const hasText = (l, k) => !!(l[k] || '').trim();
 const CELL_CLS = { rate: 'rate', advance: 'adv', other: 'oth', draw: 'draw' };
 let PDFHIDE = new Set((() => { try { const a = JSON.parse(localStorage.getItem('tes:v1:pdfhide') || '[]'); return Array.isArray(a) ? a.filter((k) => ['rate', 'advance', 'other', 'draw'].includes(k)) : []; } catch (e) { return []; } })());   // columns left out of the PDF only
 const HFIELDS = ['group', 'guide', 'car', 'pax', 'from', 'to', 'cash', 'remark'];
@@ -474,7 +483,7 @@ function lget(k, d) { try { const v = localStorage.getItem(k); return v == null 
 function lset(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 
 /* ============ data model ============ */
-function newLine(date) { return { id: newId(), date: date || '', detail: '', rate: '', advance: '', other: '', draw: '', note: '' }; }
+function newLine(date) { return { id: newId(), date: date || '', detail: '', rate: '', advance: '', other: '', draw: '', note: '', nRate: '', nAdv: '', nDraw: '' }; }
 function blankDoc() {
     const lines = []; for (let i = 0; i < START_ROWS; i++) lines.push(newLine());
     return {
@@ -482,7 +491,7 @@ function blankDoc() {
         date: longDate(), ref: '', group: '', guide: '', car: '', pax: '', from: '', to: '', cash: '', remark: '', lines
     };
 }
-const lineBlank = (l) => !l.detail.trim() && !l.rate && !l.advance && !l.other && !l.draw && !(l.note || '').trim();   // a row with only a date counts as empty (not printed, not synced)
+const lineBlank = (l) => !l.detail.trim() && !l.rate && !l.advance && !l.other && !l.draw && !NOTE_KEYS.some((k) => hasText(l, k));   // a row with only a date counts as empty (not printed, not synced)
 const lineSum = (l) => num(l.rate) + num(l.advance) + num(l.other) - num(l.draw);
 function isBlank(d) {
     if (!d) return false;
@@ -514,7 +523,7 @@ function normalizeDoc(x) {
         const lid = str(l.id);
         out.lines.push({
             id: /^[A-Za-z0-9_-]{4,64}$/.test(lid) ? lid : newId() + i, date: isISO(l.date) ? l.date : '', detail: str(l.detail),
-            rate: fixAmt(l.rate), advance: fixAmt(l.advance), other: fixAmt(l.other), draw: fixAmt(l.draw), note: str(l.note).slice(0, 300)
+            rate: fixAmt(l.rate), advance: fixAmt(l.advance), other: fixAmt(l.other), draw: fixAmt(l.draw), note: str(l.note).slice(0, 300), nRate: str(l.nRate).slice(0, 300), nAdv: str(l.nAdv).slice(0, 300), nDraw: str(l.nDraw).slice(0, 300)
         });
     });
     const seen = new Set(); out.lines.forEach((l) => { if (seen.has(l.id)) l.id = newId(); seen.add(l.id); });
@@ -532,17 +541,31 @@ function fieldInput(type, f, val, ph) {
     if (type === 'text' && AMT.includes(f)) { i.inputMode = 'numeric'; i.className = 'num'; i.maxLength = 15; i.value = fmtDigits(val); }
     return i;
 }
+function noteBox(k, l) {
+    const t = el('label', 'nt nt-' + k); const i = fieldInput('text', NOTE_FIELDS[k], l[NOTE_FIELDS[k]], 'Note for ' + AMT_LABEL[k]);
+    i.dataset.ac = 'note'; i.maxLength = 300; t.append(el('span', 'nl', AMT_LABEL[k]), i); return t;
+}
+function updateNoteVis(r, l) {   // a note box shows when its column has an amount or already has text; has-note / pn only matter for the PDF
+    let show = false, any = false;
+    AMT.forEach((k) => {
+        const n = r.querySelector('.nt-' + k); if (!n) return;
+        const on = !!l[k] || hasText(l, NOTE_FIELDS[k]);
+        n.hidden = !on; show = show || on;
+        const pn = hasText(l, NOTE_FIELDS[k]) && pdfVis(k); n.classList.toggle('pn', pn); any = any || pn;
+    });
+    r.classList.toggle('show-note', show); r.classList.toggle('has-note', any);
+}
 function buildRow(l, i) {
-    const hasNote = !!(l.note || '').trim();
-    const r = el('div', 't-row' + (lineBlank(l) ? ' blank' : '') + (l.other || hasNote ? ' show-note' : '') + (hasNote ? ' has-note' : '')); r.dataset.i = i;
-    const note = fieldInput('text', 'note', l.note, 'Note / tag for Other'); note.dataset.ac = 'note'; note.maxLength = 300;
+    const r = el('div', 't-row' + (lineBlank(l) ? ' blank' : '')); r.dataset.i = i;
     const det = fieldInput('text', 'detail', l.detail, 'Detail'); det.dataset.ac = 'detail';
     const del = el('button', 'row-del no-print', '×'); del.type = 'button'; del.dataset.act = 'del-row'; del.title = 'Delete this row'; del.setAttribute('aria-label', 'Delete row');
+    const notes = el('div', 'cell c-note'); AMT.forEach((k) => notes.appendChild(noteBox(k, l)));
     r.append(
         cell('c-date', 'Date', fieldInput('date', 'date', l.date)), cell('c-detail', 'Detail', det),
         cell('c-rate', 'Rate', fieldInput('text', 'rate', l.rate, '0')), cell('c-adv', 'P. Adv', fieldInput('text', 'advance', l.advance, '0')),
-        cell('c-oth', 'Other', fieldInput('text', 'other', l.other, '0')), cell('c-draw', 'P. Draw', fieldInput('text', 'draw', l.draw, '0')), del, cell('c-note', 'Note / tag (Other)', note)
+        cell('c-oth', 'Other', fieldInput('text', 'other', l.other, '0')), cell('c-draw', 'P. Draw', fieldInput('text', 'draw', l.draw, '0')), del, notes
     );
+    updateNoteVis(r, l);
     return r;
 }
 function render() {
@@ -554,7 +577,7 @@ function filterActive() { return FILTER.cat !== 'all' || FILTER.q.trim() || FILT
 function passes(l) {
     if (lineBlank(l)) return false;
     if (FILTER.cat !== 'all' && num(l[FILTER.cat]) === 0) return false;
-    if (FILTER.q.trim() && !(l.detail + ' ' + (l.note || '')).toLowerCase().includes(FILTER.q.trim().toLowerCase())) return false;
+    if (FILTER.q.trim() && !(l.detail + ' ' + NOTE_KEYS.map((k) => l[k] || '').join(' ')).toLowerCase().includes(FILTER.q.trim().toLowerCase())) return false;
     if (FILTER.from && (!l.date || l.date < FILTER.from)) return false;
     if (FILTER.to && (!l.date || l.date > FILTER.to)) return false;
     return true;
@@ -601,6 +624,7 @@ function applyPdfMask() {
     const sh = $('sheet');
     AMT.forEach((k) => sh.classList.toggle('pm-' + k, PDFHIDE.has(k)));
     const n = AMT.filter(pdfVis).length;
+    if (typeof D !== 'undefined' && D) document.querySelectorAll('#rows .t-row').forEach((r) => { const l = D.lines[+r.dataset.i]; if (l) updateNoteVis(r, l); });
     sh.style.setProperty('--pcols', '7rem 1fr' + ' 5.6rem'.repeat(n));
 }
 function renderPdfBar() {
@@ -678,9 +702,7 @@ $('sheet').addEventListener('input', (e) => {
         const f = t.dataset.f;
         x.l[f] = AMT.includes(f) ? fmtAmtInput(t) : t.value;
         x.r.classList.toggle('blank', lineBlank(x.l));
-        const hn = !!(x.l.note || '').trim();
-        x.r.classList.toggle('show-note', !!x.l.other || hn);
-        x.r.classList.toggle('has-note', hn);
+        updateNoteVis(x.r, x.l);
     } else return;
     summary();
     scheduleSave();
@@ -694,7 +716,7 @@ $('sheet').addEventListener('focusout', (e) => {
         if (nv !== t.value) { t.value = nv; t.dispatchEvent(new Event('input', { bubbles: true })); }
         return;
     }
-    if (!D || loading || !t.dataset || !(t.dataset.f === 'detail' || t.dataset.f === 'note' || ['group', 'guide', 'car'].includes(t.dataset.h))) return;
+    if (!D || loading || !t.dataset || !(t.dataset.f === 'detail' || NOTE_KEYS.includes(t.dataset.f) || ['group', 'guide', 'car'].includes(t.dataset.h))) return;
     const v = clean(t.value);
     if (v === t.value) return;
     t.value = v; t.dispatchEvent(new Event('input', { bubbles: true }));
@@ -709,7 +731,7 @@ $('sheet').addEventListener('keydown', (e) => {
     e.preventDefault();
     let next = x.r.nextElementSibling;
     while (next && next.classList.contains('hide')) next = next.nextElementSibling;
-    const fld = t.dataset.f === 'note' ? 'detail' : t.dataset.f;
+    const fld = NOTE_KEYS.includes(t.dataset.f) ? 'detail' : t.dataset.f;
     if (!next) { if (filterActive()) return; addRow(fld); return; }
     const n = next.querySelector('[data-f="' + fld + '"]'); if (n) { n.focus(); if (n.select) n.select(); }
 });
@@ -860,7 +882,7 @@ function renderList() {
     const box = $('doc-list');
     const q = ($('search').value || '').trim().toLowerCase();
     box.textContent = '';
-    const hay = (d) => [d.ref, d.group, d.guide, d.car, d.remark].concat(d.lines.map((l) => l.detail + ' ' + (l.note || ''))).join(' ').toLowerCase();
+    const hay = (d) => [d.ref, d.group, d.guide, d.car, d.remark].concat(d.lines.map((l) => l.detail + ' ' + NOTE_KEYS.map((k) => l[k] || '').join(' '))).join(' ').toLowerCase();
     const list = sortedDocs().filter((d) => !q || hay(d).includes(q));
     if (!list.length) box.appendChild(el('div', 'list-empty', q ? 'No results' : 'No sheets yet'));
     const on = syncOn();
@@ -997,7 +1019,7 @@ function addToList(kind, name) {
 }
 const sortTh = (arr) => arr.slice().sort((a, b) => a.localeCompare(b, 'th'));
 let manageKind = 'detail';
-const MANAGE_TEXT = { detail: ['Detail list', 'Suggestions that pop up while typing in the Detail column'], note: ['Note tags', 'Quick tags for the note under Other (e.g. Tips, Drinking water)'] };
+const MANAGE_TEXT = { detail: ['Detail list', 'Suggestions that pop up while typing in the Detail column'], note: ['Note tags', 'Quick tags for the notes under every amount (e.g. Tips, Drinking water, extra ticket)'] };
 function openManage(kind) {
     manageKind = kind; LISTS[kind].arr = readList(kind);
     $('manage-title').firstChild.textContent = MANAGE_TEXT[kind][0]; $('manage-sub').textContent = MANAGE_TEXT[kind][1];
@@ -1155,7 +1177,7 @@ async function pushDoc(d) {
     const stampv = d.updatedAt;
     const payload = {
         ref: d.ref, group: d.group, guide: d.guide, car: d.car, pax: d.pax, from: d.from, to: d.to, cash: d.cash, remark: d.remark, updatedAt: stampv,
-        lines: d.lines.filter((l) => !lineBlank(l)).map((l) => ({ id: l.id, date: l.date, detail: l.detail, rate: l.rate, advance: l.advance, other: l.other, draw: l.draw, note: l.note }))
+        lines: d.lines.filter((l) => !lineBlank(l)).map((l) => ({ id: l.id, date: l.date, detail: l.detail, rate: l.rate, advance: l.advance, other: l.other, draw: l.draw, note: l.note, nRate: l.nRate, nAdv: l.nAdv, nDraw: l.nDraw }))
     };
     for (let i = 0; i < 40; i++) {
         const r = await api('PUT', '/sheets/' + encodeURIComponent(d.id), payload);

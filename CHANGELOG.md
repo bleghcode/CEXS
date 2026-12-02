@@ -3,6 +3,30 @@
 All notable changes to **Tour Expense Sheet** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-02
+
+### Added
+- **A note under every amount column.** As soon as a row has an amount in Rate, P. Adv, Other or P. Draw, a labelled note box for that column appears under the row (for example `P. Adv: extra ticket 200`, `Other: fuel 600`). The tag suggestions, the tag manager and Thai / English text work in all of them. The original note under Other keeps working and keeps its data.
+- The text filter and the sidebar search look inside all notes.
+- **PDF:** every note is printed with its column name, and only on rows that have one. Notes follow the **Show in PDF** choice: the note of a hidden column is not printed, while the screen still shows every note.
+- **Notion:** three new text columns in *Tour Expense Lines*: `Note Rate`, `Note Adv`, `Note Draw` (the existing `Note` column still holds the note of Other). Existing databases are upgraded automatically on **Save & test** or on the first save.
+- Tests: column notes round-trip through Notion, hash stability for rows without the new notes, notes in the PDF with and without hidden columns, mobile layout.
+
+### Changed
+- On phones the note boxes stack full-width under the amounts with a small column label.
+- Sidebar "Manage note tags" now describes the tags as notes under every amount.
+
+### Upgrade notes
+1. Deploy the new files. No new variables are needed.
+2. Press **Save & test** once in **Notion settings** (adds `Note Rate`, `Note Adv`, `Note Draw`; it also happens on the first save).
+3. Existing sheets are unchanged; rows without the new notes are not rewritten on the first sync.
+
+### Impacts / known issues
+- A column note is part of the row: a row that only has a note (no amount, no detail) still counts as filled and is printed and synced.
+- A note box appears only when its column has an amount or already contains text. Clear the amount and the note text to make it disappear.
+- Notes are plain text and are hidden from the PDF only through the **Show in PDF** switch of their column; numbers typed inside a note or in Detail are always printed when that column is shown.
+- The Thai "How to use" text still mentions the note only under Other; edit it in `index.html` if you want it to match.
+
 ## [1.2.0] - 2026-12-01
 
 ### Added
