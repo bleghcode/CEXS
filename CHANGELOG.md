@@ -3,6 +3,21 @@
 All notable changes to **Tour Expense Sheet** are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2026-12-02
+
+### Fixed
+- **Save as PDF lost the light row stripes** that are visible on screen. Every second row is tinted again in the PDF.
+
+### Changed
+- **Thin column dividers** between the amount columns (Rate, P. Adv, Other, P. Draw) and slightly darker row lines in the PDF, so the numbers are easier to follow across the page. Dividers follow the **Show in PDF** choice (hidden columns have none).
+
+### Upgrade notes
+- Only `index.html` changed in behaviour. No Notion changes.
+
+### Known issues
+- The column dividers are drawn on the amount line of each row, so they pause under a row's note line.
+- The date, page number and web address printed at the top and bottom of the PDF come from the browser's print dialog. Turn off **Headers and footers** there to remove them.
+
 ## [1.3.0] - 2026-12-02
 
 ### Added

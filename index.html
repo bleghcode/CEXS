@@ -251,7 +251,9 @@
         .cols, .t-row { grid-template-columns: var(--pcols, 7rem 1fr 5.6rem 5.6rem 5.6rem 5.6rem); }
         .row-del { display: none !important; }
         .t-row.blank { display: none !important; }
-        .t-row, .t-row:nth-child(even) { border: none; border-bottom: 1px solid var(--soft); border-radius: 0; background: transparent !important; padding: 0; margin: 0; }
+        .t-row, .t-row:nth-child(even) { border: none; border-bottom: 1px solid #e3dde1; border-radius: 0; background: transparent !important; padding: 0; margin: 0; }
+        .t-row:nth-child(even) { background: rgba(194, 24, 91, .06) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* same light stripe as on screen */
+        .t-row .c-rate, .t-row .c-adv, .t-row .c-oth, .t-row .c-draw { border-left: 1px solid #e3dde1; }   /* thin column dividers */
         .cell input { border: none !important; background: transparent !important; min-height: 0; padding: .2rem .15rem; }
         .cols { display: grid !important; }
         .t-row .c-date, .t-row .c-detail, .t-row .c-rate, .t-row .c-adv, .t-row .c-oth, .t-row .c-draw { grid-column: auto; grid-row: auto; }
@@ -408,7 +410,7 @@ const K = {
     docs: 'tes:v1:docs', cur: 'tes:v1:current', backup: 'tes:v1:lastBackup', presets: 'tes:v1:presets', tags: 'tes:v1:tags', theme: 'tcs:v1:theme',
     pdfhide: 'tes:v1:pdfhide', api: 'tes:v1:api', key: 'tes:v1:key', syncon: 'tes:v1:syncon', dels: 'tes:v1:dels', lastsync: 'tes:v1:lastsync'
 };
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 const DEFAULT_COMPANY = 'INDOSIAMCEYLON INTERNATIONAL';
 const DEFAULT_ADDRESS = '94 Ratchaprarop Road, Thanon Phaya Thai, Ratchathewi, Bangkok 10400';
 const DEFAULT_PRESETS = ['Guide fee', 'Car hire', 'Toll fee', 'Parking', 'Fuel', 'Drinking water', 'Tips', 'Entrance fee', 'Lunch', 'Dinner', 'Boat fee'];
